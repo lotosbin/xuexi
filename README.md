@@ -22,7 +22,10 @@
 
 另有 **[分屏对战](battle.html)**：上方角色对战区（血量 / 护盾 / 连击），下方左右两个玩家各做各的题。
 做对随机加护盾或发起攻击，做错随机掉盾或受伤，连续攻击伤害递增。
-两个浏览器标签页输入同一房间号即可配对（基于 BroadcastChannel，同一台电脑 / 同一浏览器内）。
+两台设备输入同一房间号即可配对（基于公共 MQTT broker，支持跨设备 / 跨网络）。
+
+自动化测试：`node tests/e2e-battle.js https://lotosbin.github.io/xuexi/battle.html`
+（需 playwright，测试用两个隔离 BrowserContext 模拟两台设备，覆盖战斗规则、配对、题目/答题/状态同步、多回合推进。）
 
 
 支持 **1-9 年级**切换，词汇量按年级递增（G1 约 13 词 → G9 约 259 词）。学习进度保存在浏览器 localStorage，刷新不丢。

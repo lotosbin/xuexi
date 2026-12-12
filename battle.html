@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>词根词缀 · 分屏对战</title>
+<script src="vendor/mqtt.min.js"></script>
 <style>
   :root{
     --paper:#f6f1e7; --card:#fffdf8; --ink:#22201c; --muted:#7a746a;
@@ -109,8 +110,8 @@
   <!-- ============ 大厅 ============ -->
   <div id="lobby">
     <div class="card" style="padding:18px 20px">
-      <div class="big">两个标签页输入同一个房间号就能配对</div>
-      <div class="sub">在同一台电脑上开<b>两个浏览器标签页</b>：一个创建房间，另一个输入同一个房间号加入。<br>
+      <div class="big">两台设备输入同一个房间号就能对战</div>
+      <div class="sub">在<b>两台设备（或两个浏览器）</b>上打开这个页面：一个创建房间，另一个输入同一个房间号加入。<br>
         上方是角色对战（血条 / 护盾 / 连击），下方左右各做各的题。<b>做对随机加护盾或攻击，做错随机掉盾或受伤，连续攻击伤害递增。</b></div>
       <div class="step" style="margin-top:14px">
         <label class="sub">共同年级</label>
@@ -351,17 +352,18 @@ function render(){
   });
 }
 
-/* ==================== 联机（BroadcastChannel：同一浏览器两个标签页） ==================== */
+/* ==================== 联机（MQTT 公共 broker，支持跨设备） ==================== */
 function setStatus(which,msg,cls){
   const el=document.getElementById('status'+which);
   el.textContent=msg; el.className='status'+(cls?' '+cls:'');
 }
 function randCode(){return 'X'+Math.random().toString(36).slice(2,7).toUpperCase();}
-let bc=null, myId=Math.random().toString(36).slice(2,10);
+let mq=null, myId=Math.random().toString(36).slice(2,10), topic=null;
 
-function wireChannel(){
-  bc.onmessage=(ev)=>{
-    const d=ev.data; if(!d||d.from===myId) return;
+function wireMQ(){
+  mq.on('message',(t,payload)=>{
+    let d; try{ d=JSON.parse(payload.toString()); }catch(e){ return; }
+    if(!d || d.from===myId) return;
     if(me==='A'){
       if(d.t==='join'){
         started=true; ST.phase='playing'; ST.log='对手已加入，开始！';
@@ -372,34 +374,59 @@ function wireChannel(){
     }else{
       if(d.t==='state'){ started=true; ST=d.s; render(); }
     }
-  };
+  });
+  mq.on('error',e=>setStatus(me,'连接出错：'+e.message,'err'));
+  mq.on('close',()=>{ if(started&&ST.phase!=='ended'){setStatus(me,'连接断开，正在重连…','err');} });
+  mq.on('reconnect',()=>{ if(started) setStatus(me,'已重新连接','ok'); });
 }
 function send(msg){
-  if(bc) { try{ bc.postMessage(Object.assign({from:myId},msg)); }catch(e){} }
+  if(mq&&topic){
+    try{ mq.publish(topic, JSON.stringify(Object.assign({from:myId},msg))); }catch(e){}
+  }
 }
 function broadcast(){ if(me==='A') send({t:'state',s:JSON.parse(JSON.stringify(ST))}); }
+
+function connectRoom(code, role, afterOpen){
+  if(typeof mqtt==='undefined'){ setStatus(role,'联机组件没加载，刷新重试','err'); return; }
+  topic='ciyuan-battle/'+code;
+  setStatus(role,'正在连接服务器…');
+  mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{
+    clientId:'cy_'+myId+'_'+Math.random().toString(16).slice(2,6),
+    clean:true, reconnectPeriod:1500, connectTimeout:15000,
+    keepalive:30
+  });
+  let opened=false;
+  mq.on('connect',()=>{
+    if(opened) return; opened=true;
+    mq.subscribe(topic,{qos:0},err=>{
+      if(err){ setStatus(role,'订阅失败：'+err.message,'err'); return; }
+      wireMQ(); afterOpen();
+    });
+  });
+  mq.on('error',e=>{ if(!opened) setStatus(role,'连不上服务器：'+e.message,'err'); });
+}
 
 document.getElementById('btnCreate').onclick=()=>{
   let code=document.getElementById('codeA').value.trim().toUpperCase();
   if(!code){code=randCode();document.getElementById('codeA').value=code;}
-  if(!/^[A-Z0-9]{4,10}$/.test(code)){setStatus('A','房间号要 4-10 位字母或数字','err');return;}
-  if(typeof BroadcastChannel==='undefined'){setStatus('A','当前浏览器不支持房间配对，请用 Chrome / Edge','err');return;}
-  try{ bc=new BroadcastChannel('ciyuan-battle-'+code); }catch(e){setStatus('A','创建失败：'+e.message,'err');return;}
-  me='A'; wireChannel();
-  document.getElementById('roomCode').textContent=code;
-  document.getElementById('roomShow').style.display='block';
-  setStatus('A','房间已创建。再开一个标签页，输入房间号 '+code+' 加入。','ok');
-  render();
+  if(!/^[A-Z0-9]{4,12}$/.test(code)){setStatus('A','房间号要 4-12 位字母或数字','err');return;}
+  me='A';
+  connectRoom(code,'A',()=>{
+    document.getElementById('roomCode').textContent=code;
+    document.getElementById('roomShow').style.display='block';
+    setStatus('A','房间已创建。把房间号 '+code+' 发给对方，在另一台设备输入。','ok');
+    render();
+  });
 };
 
 document.getElementById('btnJoin').onclick=()=>{
   const code=document.getElementById('codeB').value.trim().toUpperCase();
-  if(!/^[A-Z0-9]{4,10}$/.test(code)){setStatus('B','请输入 4-10 位房间号','err');return;}
-  if(typeof BroadcastChannel==='undefined'){setStatus('B','当前浏览器不支持房间配对，请用 Chrome / Edge','err');return;}
-  try{ bc=new BroadcastChannel('ciyuan-battle-'+code); }catch(e){setStatus('B','加入失败：'+e.message,'err');return;}
-  me='B'; wireChannel();
-  send({t:'join'});
-  setStatus('B','已发送加入请求，等待房主开局…','ok');
+  if(!/^[A-Z0-9]{4,12}$/.test(code)){setStatus('B','请输入 4-12 位房间号','err');return;}
+  me='B';
+  connectRoom(code,'B',()=>{
+    send({t:'join'});
+    setStatus('B','已加入房间 '+code+'，等待房主开局…','ok');
+  });
 };
 
 document.getElementById('btnCopy').onclick=async()=>{
