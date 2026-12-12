@@ -424,24 +424,43 @@ function send(msg){
 }
 function broadcast(){ if(me==='A') send({t:'state',s:JSON.parse(JSON.stringify(ST))}); }
 
+const BROKERS=[
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://broker.emqx.io:8084/mqtt'
+];
 function connectRoom(code, role, afterOpen){
   if(typeof mqtt==='undefined'){ setStatus(role,'联机组件没加载，刷新重试','err'); return; }
   topic='ciyuan-battle/'+code;
   setStatus(role,'正在连接服务器…');
-  mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{
-    clientId:'cy_'+myId+'_'+Math.random().toString(16).slice(2,6),
-    clean:true, reconnectPeriod:1500, connectTimeout:15000,
-    keepalive:30
-  });
-  let opened=false;
-  mq.on('connect',()=>{
-    if(opened) return; opened=true;
-    mq.subscribe(topic,{qos:0},err=>{
-      if(err){ setStatus(role,'订阅失败：'+err.message,'err'); return; }
-      wireMQ(); afterOpen();
+  let idx=0, opened=false, switched=false;
+  function attempt(){
+    const url=BROKERS[idx];
+    setStatus(role,'正在连接服务器…'+(idx>0?'（备用线路）':''));
+    mq=mqtt.connect(url,{
+      clientId:'cy_'+myId+'_'+Math.random().toString(16).slice(2,6),
+      clean:true, reconnectPeriod:1500, connectTimeout:5000,
+      keepalive:30
     });
-  });
-  mq.on('error',e=>{ if(!opened) setStatus(role,'连不上服务器：'+e.message,'err'); });
+    mq.on('connect',()=>{
+      if(opened) return; opened=true;
+      mq.subscribe(topic,{qos:0},err=>{
+        if(err){ setStatus(role,'订阅失败：'+err.message,'err'); return; }
+        wireMQ(); afterOpen();
+      });
+    });
+    mq.on('error',e=>{
+      if(opened) return;
+      if(!switched && idx<BROKERS.length-1){
+        switched=true;
+        try{mq.end(true)}catch(err){}
+        idx++;
+        attempt(); // 6 秒内连不上就切备用 broker
+      }else{
+        setStatus(role,'连不上服务器：'+e.message,'err');
+      }
+    });
+  }
+  attempt();
 }
 
 document.getElementById('btnCreate').onclick=()=>{
