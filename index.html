@@ -202,6 +202,7 @@
     <button data-v="flash">🃏 闪卡</button>
     <button data-v="quiz">✍️ 小测验</button>
     <button data-v="wrong">📕 错题本</button>
+    <button data-v="books">📚 配套教材</button>
   </nav>
 </header>
 
@@ -278,6 +279,63 @@
     <div class="quiz-box">
       <div class="qbar"><span id="qProg">—</span><span id="qScore"></span></div>
       <div class="card quiz-q" id="quizBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKS ============ -->
+  <section class="view" id="v-books">
+    <div class="card hero" style="margin-bottom:14px">
+      <h1 style="font-size:20px">📚 配套教材</h1>
+      <p>学词根词缀，最好配着课本一起用：先在课本里遇到这个词，再来这里拆开看结构，记得最牢。<br>
+      下面的教材 PDF 来自开源项目 <b>ChinaTextbook</b>——收录了小学到大学各版本教材，免费、无水印。</p>
+    </div>
+
+    <div class="card" style="padding:16px 18px; margin-bottom:14px">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px">
+        <span style="font-size:17px; font-weight:800">ChinaTextbook</span>
+        <span class="pill">⭐ 8.5 万+</span>
+        <span class="pill">PDF 教材</span>
+      </div>
+      <p class="sub" style="margin:0 0 12px">
+        作者的话：「虽然国内教育网站已提供免费资源，但大多数普通人获取信息的途径依然受限……
+        我计划将这些资源集中并开源，以促进义务教育的普及和消除地区间的教育贫困。」
+      </p>
+      <div class="dbtns">
+        <a class="btn" href="https://github.com/TapXWorld/ChinaTextbook" target="_blank" rel="noopener noreferrer"
+           style="text-decoration:none; display:inline-block">打开仓库 →</a>
+      </div>
+    </div>
+
+    <h2 class="sec">你这学期的英语课本（<span id="bookGradeLabel">8 年级</span>）</h2>
+    <div class="card" style="padding:16px 18px">
+      <p class="sub" style="margin:0 0 12px" id="bookHint"></p>
+      <div class="dbtns" id="bookLinks" style="gap:10px"></div>
+    </div>
+
+    <h2 class="sec">其他学段</h2>
+    <div class="card" style="padding:16px 18px">
+      <div class="dbtns" style="gap:10px">
+        <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+           href="https://github.com/TapXWorld/ChinaTextbook/tree/master/%E5%B0%8F%E5%AD%A6">小学教材目录</a>
+        <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+           href="https://github.com/TapXWorld/ChinaTextbook/tree/master/%E5%88%9D%E4%B8%AD">初中教材目录</a>
+        <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+           href="https://github.com/TapXWorld/ChinaTextbook/tree/master/%E9%AB%98%E4%B8%AD">高中教材目录</a>
+        <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+           href="https://github.com/TapXWorld/ChinaTextbook/tree/master/%E5%A4%A7%E5%AD%A6">大学教材目录</a>
+      </div>
+      <p class="sub" style="margin:12px 0 0">
+        ⚠️ 部分 PDF 超过 GitHub 单文件限制被拆成 <code>.pdf.1 / .pdf.2</code>，仓库里提供了合并工具，按 README 说明操作即可。
+      </p>
+    </div>
+
+    <div class="card" style="padding:14px 18px; margin-top:14px">
+      <p class="sub" style="margin:0">
+        <b>致谢：</b>本站的教材链接指向开源项目
+        <a href="https://github.com/TapXWorld/ChinaTextbook" target="_blank" rel="noopener noreferrer"
+           style="color:var(--accent)">TapXWorld/ChinaTextbook</a>，
+        内容版权归原出版单位所有，本站不存储、不转载任何教材文件，仅提供索引链接。
+      </p>
     </div>
   </section>
 
@@ -525,6 +583,7 @@ function showView(v){
   if(v==='flash') initFlash();
   if(v==='quiz') startQuiz(false);
   if(v==='wrong') renderWrong();
+  if(v==='books') renderBooks();
 }
 
 /* ==================== 年级 ==================== */
@@ -853,6 +912,31 @@ function showResult(){
     </div>`;
   document.getElementById('qProg').textContent='完成';
   renderHome();
+}
+
+/* ==================== BOOKS ==================== */
+const ENGLISH_DIR = {
+  primary:'https://github.com/TapXWorld/ChinaTextbook/tree/master/%E5%B0%8F%E5%AD%A6/%E8%8B%B1%E8%AF%AD',
+  junior:'https://github.com/TapXWorld/ChinaTextbook/tree/master/%E5%88%9D%E4%B8%AD/%E8%8B%B1%E8%AF%AD',
+  senior:'https://github.com/TapXWorld/ChinaTextbook/tree/master/%E9%AB%98%E4%B8%AD'
+};
+function renderBooks(){
+  const g=S.grade;
+  document.getElementById('bookGradeLabel').textContent = g+' 年级';
+  const isPrimary = g<=6;
+  const hint = isPrimary
+    ? `小学阶段建议看 <b>人教版（PEP，三年级起点）</b> 或 <b>外研社版</b>。下面进去后按你学校用的版本找 ${g} 年级。`
+    : `初中阶段常见的是 <b>人教版</b>、<b>外研社版</b>、<b>译林版</b>、<b>北师大版</b>。下面进去后按你学校用的版本找 ${g===7?'七':g===8?'八':'九'} 年级。`;
+  document.getElementById('bookHint').innerHTML = hint;
+  const box=document.getElementById('bookLinks');
+  const main = isPrimary ? ENGLISH_DIR.primary : ENGLISH_DIR.junior;
+  box.innerHTML = `
+    <a class="btn" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+       href="${main}">英语教材目录（${isPrimary?'小学':'初中'}）→</a>
+    <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+       href="https://github.com/TapXWorld/ChinaTextbook/tree/master/${g<=6?'%E5%B0%8F%E5%AD%A6':'%E5%88%9D%E4%B8%AD'}/${g<=6?'%E8%AF%AD%E6%96%87':'%E8%AF%AD%E6%96%87'}">语文教材目录</a>
+    <a class="btn ghost" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block"
+       href="https://github.com/TapXWorld/ChinaTextbook/tree/master/${g<=6?'%E5%B0%8F%E5%AD%A6':'%E5%88%9D%E4%B8%AD'}/${g<=6?'%E6%95%B0%E5%AD%A6':'%E6%95%B0%E5%AD%A6'}">数学教材目录</a>`;
 }
 
 /* ==================== WRONG ==================== */

@@ -18,8 +18,18 @@
 | 闪卡 | 翻面看拆解与释义，认识 / 不认识 |
 | 小测验 | 三种题型混考，错题自动收进错题本 |
 | 错题本 | 只看错题重考，答对即移除 |
+| 配套教材 | 按当前年级直链到免费教材 PDF（见下） |
 
 支持 **1-9 年级**切换，词汇量按年级递增（G1 约 13 词 → G9 约 259 词）。学习进度保存在浏览器 localStorage，刷新不丢。
+
+## 配套教材来源
+
+站内「📚 配套教材」板块链接到开源项目 **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)**（⭐ 8.5 万+），该项目收录小学到大学各版本教材 PDF，免费、无水印。
+
+- 小学英语目录：<https://github.com/TapXWorld/ChinaTextbook/tree/master/小学/英语>
+- 初中英语目录：<https://github.com/TapXWorld/ChinaTextbook/tree/master/初中/英语>
+
+本站**不存储、不转载**任何教材文件，仅提供索引链接；教材内容版权归原出版单位所有。部分 PDF 因超过 GitHub 单文件限制被拆为 `.pdf.1 / .pdf.2`，合并方法见该仓库 README。
 
 ## 本地运行
 
