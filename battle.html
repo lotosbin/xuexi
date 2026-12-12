@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词根词缀 · 分屏对战</title>
+<style>
+  :root{
+    --paper:#f6f1e7; --card:#fffdf8; --ink:#22201c; --muted:#7a746a;
+    --line:#e4dccb; --accent:#2a6f97; --red:#c0392b; --blue:#2a6f97;
+    --gold:#e0a52f; --shadow:0 3px 12px rgba(60,50,30,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",serif;-webkit-font-smoothing:antialiased}
+  .en{font-family:Georgia,"Times New Roman",serif}
+  button{font-family:inherit;cursor:pointer}
+  header{background:#fffaf0;border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:20}
+  .hrow{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:18px;font-weight:800}.logo b{color:var(--red)}
+  .hrow a{font-size:12px;color:var(--muted);text-decoration:none;margin-left:auto}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  h2{font-size:15px;margin:0 0 10px}
+  .sub{font-size:12px;color:var(--muted);line-height:1.65}
+  .btn{padding:9px 18px;border-radius:11px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;border:none}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:default}
+  input,select{font-family:inherit;font-size:14px;padding:9px 12px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  input.code{font-family:Georgia,serif;font-size:20px;letter-spacing:3px;font-weight:800;text-transform:uppercase;width:190px}
+
+  /* ---------- 大厅 ---------- */
+  .lobby{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .lobby .card{padding:22px}
+  .big{font-size:20px;font-weight:800;margin-bottom:6px}
+  .step{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .roomshow{margin-top:14px;padding:14px;border:2px dashed var(--gold);border-radius:12px;background:#fff8e4;text-align:center}
+  .roomshow .code{font-size:32px;font-weight:800;letter-spacing:6px;color:#a9761a;font-family:Georgia,serif}
+  .status{margin-top:12px;padding:9px 12px;border-radius:10px;background:#eef4f8;font-size:13px;color:#3a6a8a}
+  .status.err{background:#fdeae6;color:var(--red)}
+  .status.ok{background:#e9f3ec;color:#2f7d4f}
+
+  /* ---------- 对战区 ---------- */
+  #arena{display:none}
+  .battle{display:grid;grid-template-columns:1fr 90px 1fr;gap:8px;align-items:center;padding:18px;margin-bottom:14px}
+  .hero{border:2px solid var(--line);border-radius:16px;padding:12px 14px;position:relative;overflow:hidden;transition:.2s}
+  .hero.a{border-color:var(--blue);background:linear-gradient(135deg,#fff,#eef5fa)}
+  .hero.b{border-color:var(--red);background:linear-gradient(135deg,#fff,#fdeeea)}
+  .hero.hit{animation:hit .4s}
+  @keyframes hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+  .hero.atk{animation:atk .4s}
+  @keyframes atk{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .hero .top{display:flex;align-items:center;gap:9px}
+  .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:#fff;border:2px solid var(--line)}
+  .pname{font-weight:800;font-size:15px}
+  .ptag{font-size:10px;color:var(--muted)}
+  .combo{margin-left:auto;font-size:11px;color:#fff;background:var(--gold);padding:3px 9px;border-radius:99px;font-weight:800;display:none}
+  .combo.on{display:inline-block;animation:pop .3s}
+  @keyframes pop{50%{transform:scale(1.25)}}
+  .bar{margin-top:9px}
+  .bar .lab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+  .track{height:13px;border-radius:99px;background:#e8e1d0;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;transition:width .35s}
+  .hp i{background:linear-gradient(90deg,#4caf70,#2f7d4f)}
+  .sh i{background:linear-gradient(90deg,#7fb8e0,#2a6f97)}
+  .vs{text-align:center;font-size:26px;font-weight:900;color:#c9bda4;font-family:Georgia,serif}
+  .fx{position:absolute;right:14px;top:14px;font-weight:900;font-size:20px;pointer-events:none;animation:fly 1s forwards}
+  @keyframes fly{0%{opacity:0;transform:translateY(10px)}25%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
+  .fx.dmg{color:var(--red)} .fx.shield{color:var(--blue)} .fx.heal{color:#2f7d4f}
+  .logbar{margin-top:10px;padding:7px 11px;background:#f8f3e6;border-radius:9px;font-size:11.5px;color:#6b6252;min-height:28px}
+
+  /* ---------- 做题区 ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .side{padding:16px}
+  .side.me{border-top:4px solid var(--accent)}
+  .side .sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .side .sh .who{font-weight:800;font-size:14px}
+  .side .sh .you{font-size:10px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:99px}
+  .qtext{font-size:17px;font-weight:800;min-height:48px;line-height:1.45}
+  .qkind{font-size:10px;color:var(--muted);margin-bottom:5px}
+  .opts{display:grid;gap:8px;margin-top:10px}
+  .opt{padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    font-size:14px;font-weight:700;text-align:left;transition:.12s}
+  .opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}
+  .opt:disabled{cursor:default}
+  .opt.right{background:#e9f3ec;border-color:#2f7d4f;color:#2f7d4f}
+  .opt.wrong{background:#fdeae6;border-color:var(--red);color:var(--red)}
+  .wait{padding:26px 10px;text-align:center;color:var(--muted);font-size:13px}
+  .tally{margin-top:10px;font-size:11px;color:var(--muted);text-align:center}
+
+  .over{text-align:center;padding:26px}
+  .over .bigres{font-size:30px;font-weight:900;margin:8px 0}
+  @media(max-width:760px){
+    .lobby,.split{grid-template-columns:1fr}
+    .battle{grid-template-columns:1fr 34px 1fr;padding:10px}
+    .avatar{width:34px;height:34px;font-size:18px}
+    .vs{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header><div class="hrow">
+  <div class="logo">分屏对战 <b>⚔️</b></div>
+  <a href="index.html">← 返回互动课</a>
+</div></header>
+
+<div class="wrap">
+  <!-- ============ 大厅 ============ -->
+  <div id="lobby">
+    <div class="card" style="padding:18px 20px">
+      <div class="big">两个标签页输入同一个房间号就能配对</div>
+      <div class="sub">在同一台电脑上开<b>两个浏览器标签页</b>：一个创建房间，另一个输入同一个房间号加入。<br>
+        上方是角色对战（血条 / 护盾 / 连击），下方左右各做各的题。<b>做对随机加护盾或攻击，做错随机掉盾或受伤，连续攻击伤害递增。</b></div>
+      <div class="step" style="margin-top:14px">
+        <label class="sub">共同年级</label>
+        <select id="gradeSel"></select>
+      </div>
+    </div>
+
+    <div class="lobby">
+      <div class="card">
+        <div class="big">🛡️ 玩家 1 · 创建房间</div>
+        <div class="sub">你出题并主持战斗结算。</div>
+        <div class="step">
+          <input id="codeA" class="code" placeholder="房间号" maxlength="10">
+          <button class="btn" id="btnCreate">创建房间</button>
+        </div>
+        <div class="roomshow" id="roomShow" style="display:none">
+          <div class="sub">把下面的房间号发给对方</div>
+          <div class="code" id="roomCode"></div>
+          <button class="btn ghost" id="btnCopy" style="margin-top:8px">复制房间号</button>
+        </div>
+        <div class="status" id="statusA">填一个房间号（4-10 位字母或数字），或留空自动生成。</div>
+      </div>
+
+      <div class="card">
+        <div class="big">⚔️ 玩家 2 · 加入房间</div>
+        <div class="sub">输入对方给你的房间号。</div>
+        <div class="step">
+          <input id="codeB" class="code" placeholder="对方房间号" maxlength="10">
+          <button class="btn" id="btnJoin">加入房间</button>
+        </div>
+        <div class="status" id="statusB">等待输入房间号。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 对战 ============ -->
+  <div id="arena">
+    <div class="card battle" id="battleArea">
+      <div class="hero a" id="heroA">
+        <div class="top"><div class="avatar">🛡️</div><div><div class="pname">玩家 1</div><div class="ptag" id="tagA">房主</div></div>
+          <span class="combo" id="comboA"></span></div>
+        <div class="bar"><div class="lab"><span>血量</span><span id="hpAt">100/100</span></div><div class="track hp"><i id="hpA" style="width:100%"></i></div></div>
+        <div class="bar"><div class="lab"><span>护盾</span><span id="shAt">0</span></div><div class="track sh"><i id="shA" style="width:0%"></i></div></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="hero b" id="heroB">
+        <div class="top"><div class="avatar">⚔️</div><div><div class="pname">玩家 2</div><div class="ptag" id="tagB">挑战者</div></div>
+          <span class="combo" id="comboB"></span></div>
+        <div class="bar"><div class="lab"><span>血量</span><span id="hpBt">100/100</span></div><div class="track hp"><i id="hpB" style="width:100%"></i></div></div>
+        <div class="bar"><div class="lab"><span>护盾</span><span id="shBt">0</span></div><div class="track sh"><i id="shB" style="width:0%"></i></div></div>
+      </div>
+    </div>
+    <div class="logbar" id="logbar">准备开始…</div>
+
+    <div class="split" style="margin-top:14px">
+      <div class="card side me" id="sideA">
+        <div class="sh"><span class="who">玩家 1</span><span class="you" id="youA">你</span></div>
+        <div id="qA"></div>
+      </div>
+      <div class="card side" id="sideB">
+        <div class="sh"><span class="who">玩家 2</span><span class="you" id="youB" style="display:none">你</span></div>
+        <div id="qB"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px;display:flex;gap:8px;justify-content:center">
+      <button class="btn ghost" id="btnRestart">重新开始</button>
+      <button class="btn ghost" id="btnLeave">退出房间</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== 词库 ==================== */
+const WORDS = [["unhappy","不快乐的",1],["unfair","不公平的",2],["unlock","解锁",2],["unlike","不像",3],["unable","不能的",3],["unsafe","不安全的",4],["unknown","未知的",5],["unpleasant","不愉快的",6],["uncover","揭示",7],["reread","重读",2],["replay","重播",2],["return","返回",2],["rewrite","重写",3],["reuse","再利用",3],["rebuild","重建",5],["review","复习",6],["renew","更新",7],["preview","预习；预览",4],["prepare","准备",4],["prevent","防止",5],["predict","预测",7],["prefix","前缀",8],["preschool","学前班",4],["dislike","不喜欢",3],["disagree","不同意",4],["disappear","消失",4],["discover","发现",4],["dishonest","不诚实的",6],["discuss","讨论",6],["disturb","打扰",7],["dismiss","解散",8],["mistake","错误",3],["misspell","拼错",4],["misunderstand","误解",5],["misuse","误用",5],["mislead","误导",7],["misjudge","误判",8],["incorrect","不正确的",4],["impossible","不可能的",4],["invisible","看不见的",5],["impolite","不礼貌的",5],["impatient","不耐烦的",6],["incomplete","不完整的",7],["nonstop","不停的",5],["nonsense","废话",6],["nonfiction","非虚构作品",7],["nonverbal","非语言的",8],["internet","互联网",3],["international","国际的",5],["interview","采访；面试",6],["interact","互动",7],["overeat","吃得过多",4],["oversleep","睡过头",4],["overwork","过度劳累",5],["overcome","克服",6],["subway","地铁",3],["subtract","减去",5],["submarine","潜水艇",6],["subtitle","字幕",6],["supermarket","超市",2],["superman","超人",2],["superstar","超级明星",4],["supervise","监督",7],["telephone","电话",2],["television","电视",2],["telegram","电报",5],["telescope","望远镜",6],["microphone","麦克风",5],["microscope","显微镜",6],["microwave","微波炉",6],["translate","翻译",6],["transport","运输",7],["transfer","转移",8],["transform","使变形",8],["coworker","同事",6],["cooperate","合作",7],["copilot","副驾驶员",8],["coexist","共存",8],["careful","仔细的",1],["helpful","有帮助的",1],["useful","有用的",1],["colourful","色彩丰富的",3],["beautiful","美丽的",3],["wonderful","精彩的",4],["thankful","感激的",5],["hopeful","有希望的",6],["successful","成功的",6],["careless","粗心的",3],["useless","没用的",3],["homeless","无家可归的",4],["helpless","无助的",4],["hopeless","绝望的",5],["endless","无尽的",6],["quickly","快地",1],["slowly","慢地",1],["really","真的",2],["badly","糟糕地",3],["loudly","大声地",3],["carefully","仔细地",3],["happily","开心地",2],["easily","容易地",4],["finally","最后",5],["suddenly","突然",5],["exactly","确切地",6],["seriously","认真地",7],["teacher","老师",1],["worker","工人",1],["farmer","农民",1],["singer","歌手",1],["driver","司机",2],["player","运动员",1],["painter","画家",1],["reader","读者",1],["helper","帮手",2],["actor","演员",4],["inventor","发明家",6],["conductor","指挥家",7],["happiness","幸福",3],["kindness","善良",3],["darkness","黑暗",4],["illness","疾病",5],["sadness","难过",5],["action","行动",3],["education","教育",4],["information","信息",4],["invitation","邀请",5],["decision","决定",6],["discussion","讨论",6],["production","生产",7],["invention","发明",7],["movement","运动",4],["agreement","同意；协议",5],["development","发展",6],["government","政府",7],["achievement","成就",8],["possible","可能的",5],["readable","可读的",6],["comfortable","舒适的",6],["believable","可信的",6],["visible","可见的",6],["valuable","有价值的",7],["famous","著名的",3],["dangerous","危险的",3],["delicious","美味的",3],["nervous","紧张的",6],["curious","好奇的",7],["expensive","昂贵的",3],["active","活跃的",4],["creative","有创造力的",5],["attractive","有吸引力的",7],["sensitive","敏感的",8],["artist","艺术家",3],["scientist","科学家",3],["dentist","牙医",4],["pianist","钢琴家",5],["tourist","游客",6],["expect","期待",7],["respect","尊敬",8],["inspect","检查",8],["prospect","前景",8],["suspect","怀疑；嫌疑人",8],["spectator","观众",8],["retrospect","回顾",9],["conspicuous","显眼的",9],["report","报告",6],["support","支持",6],["passport","护照",7],["import","进口",7],["export","出口",7],["portable","便携的",8],["porter","搬运工",8],["introduce","介绍",6],["produce","生产",6],["reduce","减少",7],["conduct","引导；指挥",8],["deduce","推断",9],["project","项目；投射",7],["object","物体；反对",7],["subject","主题；学科",7],["reject","拒绝",8],["inject","注射",8],["eject","弹出",9],["describe","描述",6],["prescribe","开处方；规定",8],["subscribe","订阅",8],["manuscript","手稿",9],["postscript","附言",9],["transcribe","抄写",9],["dictionary","词典",5],["dictate","口述；听写",8],["contradict","反驳",9],["verdict","裁决",9],["dictator","独裁者",9],["instruction","说明；指导",7],["construct","建造",8],["structure","结构",8],["reconstruct","重建",8],["obstruct","阻碍",9],["universe","宇宙",7],["advertise","做广告",7],["anniversary","周年纪念日",8],["convert","转换",8],["reverse","倒转；相反",8],["diverse","多样的",8],["mission","任务；使命",7],["admit","承认",8],["permit","允许",8],["commit","承诺；犯（罪）",8],["submit","提交",9],["omit","省略",9],["express","表达",6],["impress","给……留下印象",7],["pressure","压力",7],["depress","使沮丧",8],["compress","压缩",9],["suppress","压制",9],["tractor","拖拉机",6],["attract","吸引",7],["distract","使分心",8],["extract","提取",9],["contract","合同",9],["visit","参观；拜访",2],["video","视频",2],["vision","视力；愿景",7],["revise","复习；修改",8],["evidence","证据",8],["audio","音频",4],["audience","观众",5],["audible","听得见的",8],["auditorium","礼堂",8],["manage","管理；设法做到",7],["manual","手工的；手册",8],["manufacture","制造",8],["pedal","踏板",7],["pedestrian","行人",8],["expedition","远征；探险",9],["biology","生物学",7],["biography","传记",8],["antibiotic","抗生素",8],["geography","地理",7],["geology","地质学",8],["geometry","几何",8],["aquarium","水族馆",8],["aquatic","水生的",9],["dialogue","对话",6],["apology","道歉",7],["logic","逻辑",8],["psychology","心理学",9]];
+const KEY=['alma','ciyuan','battle','grade'].join('_');
+try{ const g=+localStorage.getItem(KEY); if(g>=1&&g<=9) document.getElementById('gradeSel').value=g; }catch(e){}
+for(let i=1;i<=9;i++){const o=document.createElement('option');o.value=i;o.textContent=i+' 年级';document.getElementById('gradeSel').appendChild(o);}
+document.getElementById('gradeSel').onchange=e=>{try{localStorage.setItem(KEY,e.target.value)}catch(err){}};
+
+function pool(){
+  const g=+document.getElementById('gradeSel').value;
+  return WORDS.filter(w=>w[2]<=g);
+}
+function mkQuestion(){
+  const p=pool();
+  const item=p[Math.floor(Math.random()*p.length)];
+  const type=Math.random()<.5?0:1;
+  const others=p.filter(x=>x[0]!==item[0]).sort(()=>Math.random()-.5).slice(0,3);
+  if(type===0){
+    const opts=others.map(x=>x[1]).concat(item[1]).sort(()=>Math.random()-.5);
+    return {text:'「'+item[0]+'」是什么意思？', opts, ans:opts.indexOf(item[1]), kind:'词义', en:true};
+  }
+  const opts=others.map(x=>x[0]).concat(item[0]).sort(()=>Math.random()-.5);
+  return {text:'哪个单词表示「'+item[1]+'」？', opts, ans:opts.indexOf(item[0]), kind:'拼写'};
+}
+
+/* ==================== 战斗状态 ==================== */
+function newPlayer(){return {hp:100,shield:0,combo:0,streak:0,right:0,wrong:0};}
+let ST={
+  phase:'waiting', q:null, ans:{A:null,B:null},
+  A:newPlayer(), B:newPlayer(), log:'等待对手加入…', winner:null, round:0
+};
+let me='A';           // 我是 A（房主）还是 B（挑战者）
+let locked=false, started=false;
+
+function resolve(side, idx){
+  if(ST.phase!=='playing'||ST.ans[side]!==null) return;
+  const ok = idx===ST.q.ans;
+  const p=ST[side], foe=ST[side==='A'?'B':'A'];
+  const who=side==='A'?'玩家 1':'玩家 2';
+  const who2=side==='A'?'玩家 2':'玩家 1';
+  ST.ans[side]=ok?'right':'wrong';
+  let msg='';
+  if(ok){
+    p.right++; p.combo++;
+    if(Math.random()<.5){
+      p.streak++;
+      const dmg=Math.min(8+(p.streak-1)*4,24);
+      let left=dmg;
+      if(foe.shield>0){const ab=Math.min(foe.shield,left);foe.shield-=ab;left-=ab;}
+      foe.hp=Math.max(0,foe.hp-left);
+      p.fx={side,type:'atk',text:'-'+dmg+' ⚔'};
+      foe.fx={side:(side==='A'?'B':'A'),type:'dmg',text:'-'+dmg};
+      msg=who+' 答对 → 发起攻击 '+dmg+' 伤害'+(p.streak>1?'（'+p.streak+' 连击加成）':'');
+    }else{
+      p.streak=0;
+      const add=Math.min(10+p.combo*2,60-p.shield);
+      p.shield+=add;
+      p.fx={side,type:'shield',text:'+'+add+' 🛡'};
+      msg=who+' 答对 → 增加 '+add+' 护盾';
+    }
+  }else{
+    p.wrong++; p.combo=0; p.streak=0;
+    if(Math.random()<.5){
+      const cut=Math.min(12,p.shield); p.shield-=cut;
+      p.fx={side,type:'dmg',text:'-'+cut+' 🛡'};
+      msg=who+' 答错 → 护盾 -'+cut;
+    }else{
+      let dmg=8, left=dmg;
+      if(p.shield>0){const ab=Math.min(p.shield,left);p.shield-=ab;left-=ab;}
+      p.hp=Math.max(0,p.hp-left);
+      p.fx={side,type:'dmg',text:'-'+dmg};
+      msg=who+' 答错 → 自己受伤 '+dmg;
+    }
+  }
+  ST.log=msg;
+  if(ST.A.hp<=0||ST.B.hp<=0){
+    ST.phase='ended';
+    ST.winner=ST.A.hp<=0&&ST.B.hp<=0?'平局':(ST.A.hp<=0?'B':'A');
+    ST.log=(ST.winner==='平局'?'平局！':(ST.winner===me?'🏆 你赢了！':'💀 你输了，再来一局？'));
+  }
+}
+
+function nextRound(){
+  ST.q=mkQuestion(); ST.ans={A:null,B:null}; ST.round++;
+  ST.A.fx=ST.B.fx=null;
+  broadcast(); render();
+}
+function onAnswer(idx){
+  if(me!=='A'){ send({t:'ans',idx}); return; }
+  if(locked) return;
+  resolve('A',idx); broadcast(); render();
+  if(ST.phase==='playing'){
+    const other=ST.ans.B;
+    locked=true;
+    const wait=setInterval(()=>{
+      if(ST.ans.B!==null||ST.phase!=='playing'){
+        clearInterval(wait); locked=false;
+        if(ST.phase==='playing') setTimeout(nextRound,1100);
+      }
+    },150);
+    setTimeout(()=>{clearInterval(wait);locked=false; if(ST.phase==='playing') nextRound();},15000);
+  }
+}
+function onRemoteAnswer(idx){
+  if(me!=='A') return;
+  resolve('B',idx); broadcast(); render();
+  if(ST.phase==='playing'&&ST.ans.A!==null) setTimeout(nextRound,1100);
+}
+
+/* ==================== 渲染 ==================== */
+function render(){
+  document.getElementById('lobby').style.display = started?'none':'block';
+  document.getElementById('arena').style.display = started?'block':'none';
+  if(!started) return;
+  ['A','B'].forEach(side=>{
+    const p=ST[side];
+    document.getElementById('hp'+side).style.width=p.hp+'%';
+    document.getElementById('hp'+side+'t').textContent=p.hp+'/100';
+    document.getElementById('sh'+side).style.width=(p.shield/60*100)+'%';
+    document.getElementById('sh'+side+'t').textContent=p.shield;
+    const cb=document.getElementById('combo'+side);
+    cb.classList.toggle('on',p.combo>=2); cb.textContent=p.combo+' 连击';
+    const hero=document.getElementById('hero'+side);
+    if(p.fx){
+      const old=hero.querySelector('.fx'); if(old) old.remove();
+      const d=document.createElement('div'); d.className='fx '+p.fx.type; d.textContent=p.fx.text;
+      hero.appendChild(d);
+      hero.classList.remove('hit','atk'); void hero.offsetWidth;
+      hero.classList.add(p.fx.type==='atk'?'atk':'hit');
+      setTimeout(()=>d.remove(),1000);
+    }
+  });
+  document.getElementById('logbar').textContent=ST.log||'作答中…';
+  document.getElementById('youA').style.display=me==='A'?'inline':'none';
+  document.getElementById('youB').style.display=me==='B'?'inline':'none';
+  document.getElementById('side'+me).classList.add('me');
+  document.getElementById('side'+(me==='A'?'B':'A')).classList.remove('me');
+
+  if(ST.phase==='ended'){
+    const html='<div class="over"><div style="font-size:36px">'+(ST.winner===me?'🏆':ST.winner==='平局'?'🤝':'💀')+'</div>'+
+      '<div class="bigres">'+(ST.winner==='平局'?'平局':ST.winner===me?'你赢了！':'你输了')+'</div>'+
+      '<div class="sub">玩家1 答对 '+ST.A.right+' / 错 '+ST.A.wrong+'　·　玩家2 答对 '+ST.B.right+' / 错 '+ST.B.wrong+'</div></div>';
+    document.getElementById('qA').innerHTML=html; document.getElementById('qB').innerHTML=html;
+    return;
+  }
+  if(!ST.q){return;}
+  ['A','B'].forEach(side=>{
+    const box=document.getElementById('q'+side);
+    const isMe=side===me;
+    const a=ST.ans[side];
+    if(a!==null){
+      box.innerHTML='<div class="qkind">'+ST.q.kind+'</div><div class="qtext">'+ST.q.text+'</div>'+
+        '<div style="margin-top:10px;font-weight:800;color:'+(a==='right'?'#2f7d4f':'#c0392b')+'">'+
+        (a==='right'?'✅ 答对了，等待对手…':'❌ 答错了，等待对手…')+'</div>';
+      return;
+    }
+    if(!isMe){
+      box.innerHTML='<div class="qkind">'+ST.q.kind+'</div><div class="qtext">'+ST.q.text+'</div>'+
+        '<div class="wait">对手正在作答…</div>';
+      return;
+    }
+    box.innerHTML='<div class="qkind">'+ST.q.kind+' · 第 '+ST.round+' 回合</div>'+
+      '<div class="qtext'+(ST.q.en?' en':'')+'">'+ST.q.text+'</div>'+
+      '<div class="opts">'+ST.q.opts.map((o,i)=>'<button class="opt '+(ST.q.en?'en':'')+'" data-i="'+i+'">'+o+'</button>').join('')+'</div>';
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>onAnswer(+b.dataset.i));
+  });
+}
+
+/* ==================== 联机（BroadcastChannel：同一浏览器两个标签页） ==================== */
+function setStatus(which,msg,cls){
+  const el=document.getElementById('status'+which);
+  el.textContent=msg; el.className='status'+(cls?' '+cls:'');
+}
+function randCode(){return 'X'+Math.random().toString(36).slice(2,7).toUpperCase();}
+let bc=null, myId=Math.random().toString(36).slice(2,10);
+
+function wireChannel(){
+  bc.onmessage=(ev)=>{
+    const d=ev.data; if(!d||d.from===myId) return;
+    if(me==='A'){
+      if(d.t==='join'){
+        started=true; ST.phase='playing'; ST.log='对手已加入，开始！';
+        setStatus('A','玩家 2 已加入，开战！','ok');
+        nextRound();
+      }
+      if(d.t==='ans') onRemoteAnswer(d.idx);
+    }else{
+      if(d.t==='state'){ started=true; ST=d.s; render(); }
+    }
+  };
+}
+function send(msg){
+  if(bc) { try{ bc.postMessage(Object.assign({from:myId},msg)); }catch(e){} }
+}
+function broadcast(){ if(me==='A') send({t:'state',s:JSON.parse(JSON.stringify(ST))}); }
+
+document.getElementById('btnCreate').onclick=()=>{
+  let code=document.getElementById('codeA').value.trim().toUpperCase();
+  if(!code){code=randCode();document.getElementById('codeA').value=code;}
+  if(!/^[A-Z0-9]{4,10}$/.test(code)){setStatus('A','房间号要 4-10 位字母或数字','err');return;}
+  if(typeof BroadcastChannel==='undefined'){setStatus('A','当前浏览器不支持房间配对，请用 Chrome / Edge','err');return;}
+  try{ bc=new BroadcastChannel('ciyuan-battle-'+code); }catch(e){setStatus('A','创建失败：'+e.message,'err');return;}
+  me='A'; wireChannel();
+  document.getElementById('roomCode').textContent=code;
+  document.getElementById('roomShow').style.display='block';
+  setStatus('A','房间已创建。再开一个标签页，输入房间号 '+code+' 加入。','ok');
+  render();
+};
+
+document.getElementById('btnJoin').onclick=()=>{
+  const code=document.getElementById('codeB').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{4,10}$/.test(code)){setStatus('B','请输入 4-10 位房间号','err');return;}
+  if(typeof BroadcastChannel==='undefined'){setStatus('B','当前浏览器不支持房间配对，请用 Chrome / Edge','err');return;}
+  try{ bc=new BroadcastChannel('ciyuan-battle-'+code); }catch(e){setStatus('B','加入失败：'+e.message,'err');return;}
+  me='B'; wireChannel();
+  send({t:'join'});
+  setStatus('B','已发送加入请求，等待房主开局…','ok');
+};
+
+document.getElementById('btnCopy').onclick=async()=>{
+  const c=document.getElementById('roomCode').textContent;
+  try{await navigator.clipboard.writeText(c);document.getElementById('btnCopy').textContent='已复制 ✓';}
+  catch(e){document.getElementById('btnCopy').textContent='请手动复制';}
+};
+document.getElementById('btnRestart').onclick=()=>{
+  if(me==='A'&&bc){ST={phase:'playing',q:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'新一局开始！',winner:null,round:0};nextRound();}
+};
+document.getElementById('btnLeave').onclick=()=>location.reload();
+render();
+</script>
+</body>
+</html>
