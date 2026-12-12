@@ -86,8 +86,9 @@ async function waitStable(p1,p2){
 
   const room='E2E'+Math.floor(Math.random()*9000+1000);
   await p1.fill('#codeA',room); await p1.click('#btnCreate');
-  await p1.waitForFunction(()=>document.getElementById('roomShow').style.display==='block',{timeout:20000}).catch(()=>{});
-  check('设备1 创建房间', await p1.isVisible('#roomShow'), '房间号='+await p1.textContent('#roomCode'));
+  await p1.waitForFunction(()=>started&&ST.phase==='waiting',{timeout:20000}).catch(()=>{});
+  check('设备1 创建后直接进入房间', await p1.isVisible('#arena') && await p1.isVisible('#roomBar'),
+        '房间号='+await p1.textContent('#arenaRoom'));
 
   await p2.fill('#codeB',room); await p2.click('#btnJoin');
   // 条件等待，别用固定 sleep
