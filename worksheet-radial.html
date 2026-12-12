@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>八年级英语 词根词缀辐射图练习</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Georgia, "PingFang SC", "Songti SC", serif;
+    font-size: 10.5pt; line-height: 1.5; color: #111; margin: 0;
+  }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; }
+
+  h1 { font-size: 17pt; text-align: center; margin: 0 0 2px; letter-spacing: 1px; }
+  h2 { font-size: 12pt; margin: 8px 0 4px; padding: 3px 8px;
+       background: #ececec; border-left: 5px solid #333; }
+  h3 { font-size: 10.5pt; margin: 6px 0 3px; }
+  .sub { text-align: center; font-size: 10pt; color: #555; margin: 0 0 6px; }
+  .name { font-size: 10pt; margin: 0 0 8px; }
+  .name span { display: inline-block; border-bottom: 1px solid #333; width: 85px; }
+  .name span.l { width: 170px; }
+  .hint { font-size: 9.5pt; color: #666; margin: 2px 0 5px; }
+  .foot { margin-top: 8px; font-size: 9.5pt; color: #666; text-align: center; }
+
+  table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+  th, td { border: 1px solid #555; padding: 3px 6px; font-size: 9.5pt; line-height: 1.35; }
+  th { background: #eaeaea; font-weight: bold; }
+  td.c { text-align: center; }
+  .ans td { border: 1px solid #999; font-size: 9.5pt; padding: 2px 5px; }
+  .note { border: 1.5px dashed #888; padding: 6px 9px; font-size: 10pt; background: #fbfbfb; }
+  .bl { display: inline-block; border-bottom: 1px solid #333; min-width: 110px; }
+  .bl.s { min-width: 55px; }
+
+  /* ============ 辐射图 ============ */
+  .wheel-wrap { text-align: center; }
+  .wheel {
+    position: relative; width: 640px; height: 415px; margin: 0 auto;
+  }
+  .link {
+    position: absolute; left: 320px; top: 205px; height: 2px;
+    background: #c6c6c6; transform-origin: 0 50%;
+  }
+  .hub {
+    position: absolute; left: 320px; top: 205px; width: 108px; height: 108px;
+    transform: translate(-50%,-50%); border-radius: 50%;
+    border: 2.5px solid var(--c, #444); background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4px;
+  }
+  .hub .root { font-size: 15pt; font-weight: bold; color: var(--c, #333); line-height:1.1; }
+  .hub .mean { font-size: 8.5pt; color: #555; margin-top: 2px; }
+  .hub .tag { font-size: 7.5pt; color: #888; margin-top: 2px; letter-spacing: .5px; }
+  .hub.affix { border-radius: 16px; border-style: double; border-width: 4px; padding: 4px 8px; }
+  .hub.affix .root { font-size: 16pt; }
+  .hub.affix .mean { font-size: 9pt; color: #333; }
+  .wheel-tag {
+    display:inline-block; font-size: 8pt; color:#fff; background:#555;
+    padding: 1px 7px; border-radius: 9px; letter-spacing: .5px; margin-bottom: 2px;
+  }
+  .wheel-tag.p { background:#a63a2a; }
+  .wheel-tag.s { background:#2f7d4f; }
+  .node {
+    position: absolute; width: 136px; transform: translate(-50%,-50%);
+    text-align: center; background: #fff; padding: 1px 2px;
+  }
+  .node .tip { font-size: 8pt; color: #777; line-height: 1.25; }
+  .node .w { font-size: 11pt; font-weight: bold; line-height: 1.25; }
+  .node .w.blank { display: block; border-bottom: 1.2px solid #333; height: 15px; }
+  .node .cn { font-size: 8pt; color: #666; line-height:1.2; }
+
+  .wheel-title { text-align: center; font-size: 12pt; font-weight: bold; margin: 4px 0 0; }
+  .wheel-en { text-align: center; font-size: 9.5pt; color: #666; margin: 1px 0 4px; }
+
+  .extension {
+    margin-top: 6px; border: 1px solid #777; padding: 6px 9px; font-size: 10pt;
+  }
+  .extension b { font-size: 10pt; }
+  ol { margin: 4px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .passage { border: 1px solid #666; padding: 7px 9px; margin: 6px 0; font-size: 10pt; line-height: 1.85; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 : 说明 + 完整示例图 ================= -->
+<div class="page">
+  <h1>八年级英语 · 词根词缀「辐射图」练习</h1>
+  <p class="sub">姓名：<span class="l"></span> &nbsp; 班级：<span></span> &nbsp;&nbsp; 日期：<span></span> &nbsp;&nbsp; 得分：<span></span></p>
+
+  <div class="note">
+    <b>玩法：</b>每个辐射图的<b>中心</b>是一个词根，旁边写着它的意思；<b>四周</b>是围绕它拼装出来的单词。
+    题目里给你「前缀 + 词根 + 后缀」的提示和中文意思，你把<b>完整单词</b>填进下面的横线上。
+    做完再对答案——答案页里每个词都拆给你看。<br>
+    <b>建议：</b>一天做 1 张图 + 1 页小练习，做完把错的那个词抄进错题本，写清楚是前缀记错了还是词根记错了。
+  </div>
+
+  <h2>★ 完整示例（先看懂这张图怎么做）</h2>
+  <p class="wheel-title">示例：词根 <span style="color:#2a6f97">-spect-</span>（看）</p>
+  <p class="wheel-en">spect = to look 看　|　spector = 观看的人　|　spectrum = 光谱</p>
+
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#2a6f97">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#2a6f97">
+      <span class="root">spect</span><span class="mean">看</span><span class="tag">LOOK</span>
+    </div>
+
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">re- + spect<br>尊敬</div><div class="w">respect</div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">in- + spect<br>检查</div><div class="w">inspect</div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">pro- + spect<br>前景；指望</div><div class="w">prospect</div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">sus- + spect<br>怀疑；嫌疑人</div><div class="w">suspect</div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">spect + -or<br>观众</div><div class="w">spectator</div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">spect + -rum<br>光谱</div><div class="w">spectrum</div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">retro- + spect<br>回顾</div><div class="w">retrospect</div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">con- + spic- + -ous<br>显眼的</div><div class="w">conspicuous</div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>看懂了吗？</b>这个图其实告诉你一件事：<b>英语长单词不是「一个一个字母背下来」的，它是像乐高一样拼出来的。</b>
+    记住「spect = 看」，那么 respect（re- + spect）、inspect（in- + spect）、spectator（spect + -or）全都不用单独背——
+    你只要看懂前缀在说什么、词根是什么，就知道整个词的意思了。<br>
+    <b>再多加一个词试试：</b>用 spect 造一个表示「（用眼睛）浏览、扫视」的词，写在下面：<span class="bl l"></span>
+  </div>
+
+  <p class="foot">— 第 1 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 2 : WHEEL port ================= --><div class="page">
+  <h2>练习一 · 辐射图：<span style="color:#a63a2a">-port-</span>（运送）</h2>
+  <p class="hint">提示里给了前缀和词根，把完整单词写在横线上。有的词还需要加后缀。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#a63a2a">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#a63a2a">
+      <span class="root">port</span><span class="mean">运送</span><span class="tag">CARRY</span>
+    </div>
+
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">trans- + port<br>运输</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">im- + port<br>进口</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">ex- + port<br>出口</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">sup- + port<br>支持</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">re- + port<br>报告</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">port + -able<br>可携带的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">port + -er<br>搬运工</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">pass- + port<br>护照</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>再延伸一步：</b>① 用 port 造一个表示「搬运工 / 脚夫」的词：<span class="bl"></span>
+    &nbsp;&nbsp;② 用 port 造一个表示「可携带的、便携的」词：<span class="bl"></span><br>
+    <b>对比一下：</b>import（进口）和 export（出口）只差一个前缀，意思就完全相反。
+    试试自己写两个「意思相反」的前缀+port 的词：<span class="bl"></span> / <span class="bl"></span>
+  </div>
+
+  <p class="foot">— 第 2 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 3 : WHEEL duc ================= --><div class="page">
+  <h2>练习二 · 辐射图：<span style="color:#2f7d4f">-duc- / -duct-</span>（引导）</h2>
+  <p class="hint">同一个词根的两种面貌：-duc 出现在动词中，-duct 出现在名词中。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#2f7d4f">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#2f7d4f">
+      <span class="root">duc / duct</span><span class="mean">引导</span><span class="tag">LEAD</span>
+    </div>
+
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">in- + duc + -e<br>介绍</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">con- + duct<br>引导；指挥</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">pro- + duc + -e<br>生产</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">re- + duc + -e<br>减少</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">de- + duc + -e<br>推断</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">se- + duc + -e<br>诱惑</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">duct + -or<br>指挥家；导体</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">pro- + duc + -tion<br>生产；产品</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>注意这组规律：</b>动词用 <b>-duc-</b>，名词用 <b>-duct-</b>。
+    试着自己验证：把下面两个补全，并说出规律。<br>
+    ① conduct（动词，引导）→ 名词是 <span class="bl"></span> &nbsp;&nbsp;
+    ② <span class="bl"></span>（动词，生产）→ 名词是 <span class="bl"></span> &nbsp;&nbsp;
+    规律：动词加 <b>-duct-</b>，名词加 <b>-duc-</b>。<span class="bl" style="min-width:180px;"></span>
+  </div>
+
+  <p class="foot">— 第 3 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 4 : WHEEL ject ================= --><div class="page">
+  <h2>练习三 · 辐射图：<span style="color:#6a3d9a">-ject-</span>（投、掷）</h2>
+  <p class="hint">这个词根家族特别有意思：几乎每个词都跟「扔出去」有关。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#6a3d9a">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#6a3d9a">
+      <span class="root">ject</span><span class="mean">投、掷</span><span class="tag">THROW</span>
+    </div>
+
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">pro- + ject<br>投射；项目</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">re- + ject<br>拒绝</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">in- + ject<br>注射</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">ob- + ject<br>反对；物体</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">sub- + ject<br>主题；从属的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">e- + ject<br>弹出</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">de- + ject + -ed<br>沮丧的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">inter- + ject<br>插入；打断</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>挑战：</b>不查词典，用 ject 自己造两个新词（意思自己定，并写下来），看看你的"作品"合不合理。<br>
+    ① <span class="bl l"></span>（我造的词，意思是：<span class="bl l"></span>）
+    &nbsp;&nbsp;② <span class="bl l"></span>（意思是：<span class="bl l"></span>）
+  </div>
+
+  <p class="foot">— 第 4 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 5 : WHEEL scrib + 辨认 ================= --><div class="page">
+  <h2>练习四 · 辐射图：<span style="color:#b5730f">-scrib- / -script-</span>（写）</h2>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#b5730f">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#b5730f">
+      <span class="root">scrib / script</span><span class="mean">写</span><span class="tag">WRITE</span>
+    </div>
+
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">de- + scrib + -e<br>描述</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">pre- + scrib + -e<br>开处方；规定</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">sub- + scrib + -e<br>订阅</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">trans- + scrib + -e<br>抄写</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">manu- + script<br>手稿</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">scrib + -ble<br>涂鸦</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">post- + script<br>附言</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">con- + script<br>召集；征兵</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <h2>练习五 · 找出单词里的词根（划出来，并写词根的意思）</h2>
+  <table>
+    <tr><td style="width:50%">1. transport → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td style="width:50%">7. prediction → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+    <tr><td>2. instruction → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td>8. depression → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+    <tr><td>3. attraction → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td>9. production → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+    <tr><td>4. permission → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td>10. perfection → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+    <tr><td>5. manual → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td>11. audience → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+    <tr><td>6. pedestrian → <span class="bl s"></span> （<span class="bl s"></span>）</td>
+        <td>12. biography → <span class="bl s"></span> （<span class="bl s"></span>）</td></tr>
+  </table>
+
+  <p class="foot">— 第 5 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 6 : 构词填空 ================= --><div class="page">
+  <h2>练习六 · 「前缀 + 词根 + 后缀」拼装题</h2>
+  <p class="hint">根据给出的三部分拼出单词，并写出中文意思。有的题只给了前缀 + 词根。</p>
+  <table>
+    <tr><td style="width:50%">1. in- + spect → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td style="width:50%">11. ex- + press → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>2. ex- + port → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>12. in- + vert → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>3. sub- + ject → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>13. con- + vert → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>4. con- + duct → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>14. e- + mit → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>5. de- + scrib + -e → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>15. ad- + mit → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>6. pro- + duc + -e → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>16. per- + mit → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>7. trans- + port → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>17. im- + press → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>8. re- + ject → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>18. a- + tract → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>9. pre- + dict → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>19. con- + struct → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+    <tr><td>10. ob- + struct → <span class="bl"></span> （<span class="bl"></span>）</td>
+        <td>20. con- + tract → <span class="bl"></span> （<span class="bl"></span>）</td></tr>
+  </table>
+
+  <h2>练习七 · 同根词归类（把 12 个单词按词根分成 4 组）</h2>
+  <p class="hint">词根：<b>port</b>（运送）　<b>spect</b>（看）　<b>struct</b>（建造）　<b>press</b>（压）</p>
+  <table>
+    <tr><th style="width:50%">第 1 组：<span class="bl"></span>（词根 <span class="bl s"></span>）</th>
+        <th style="width:50%">第 2 组：<span class="bl"></span>（词根 <span class="bl s"></span>）</th></tr>
+    <tr><td style="height:52px; vertical-align:top">1. ____________<br>2. ____________<br>3. ____________</td>
+        <td style="height:52px; vertical-align:top">4. ____________<br>5. ____________<br>6. ____________</td></tr>
+    <tr><th>第 3 组：<span class="bl"></span>（词根 <span class="bl s"></span>）</th>
+        <th>第 4 组：<span class="bl"></span>（词根 <span class="bl s"></span>）</th></tr>
+    <tr><td style="height:52px; vertical-align:top">7. ____________<br>8. ____________<br>9. ____________</td>
+        <td style="height:52px; vertical-align:top">10. ____________<br>11. ____________<br>12. ____________</td></tr>
+  </table>
+  <p class="hint">待分类的 12 个单词：inspect　transport　instruction　depression　exporter　respect　structure　impression　support　prospect　construct　expression</p>
+
+  <p class="foot">— 第 6 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 7 : 短文 ================= --><div class="page">
+  <h2>练习八 · 短文填空（词根版）</h2>
+  <p class="hint">先通读一遍短文，再根据括号里的提示填单词。</p>
+  <div class="passage">
+    Have you ever wondered why English words look so complicated? It is because English words are often built like small machines: a <b>prefix</b> at the front, a <b>root</b> in the middle, and a <b>suffix</b> at the end.
+    <br><br>
+    Take the word <i>inspect</i>. The prefix <b>in-</b> goes in front, the root <b>spect</b> means "to look", and the suffix <b>-or</b> makes it a person. Put them together and you get a person who looks carefully at something.
+    <br><br>
+    Here are some more. A <span class="blank s"></span> (transport) is something that carries goods from one place to another, because <b>trans-</b> means "across" and <b>port</b> means "to carry". A <span class="blank s"></span> (production) is something made; the suffix <b>-tion</b> means "an action or a state". And when a word ends in <b>-less</b>, it usually means <span class="blank s"></span> (without something).
+    <br><br>
+    Now try these yourself. When you <span class="blank s"></span> (check something carefully), you are using the root <b>spect</b>. When you <span class="blank s"></span> (say no to an idea), you are using the root <b>ject</b>. When you make a <span class="blank s"></span> (decision), you are using the suffix <b>-sion</b>. And a word that begins with <b>un-</b> usually means <span class="blank s"></span> (the opposite).
+    <br><br>
+    Learning roots is like learning the parts of a machine. Once you know the parts, the whole machine finally makes sense.
+  </div>
+
+  <h2>练习九 · 用词根知识给单词配中文（写出中文意思）</h2>
+  <table>
+    <tr><td style="width:50%">1. inspector <span class="bl"></span></td>
+        <td style="width:50%">9. rejection <span class="bl"></span></td></tr>
+    <tr><td>2. portable <span class="bl"></span></td>
+        <td>10. introduction <span class="bl"></span></td></tr>
+    <tr><td>3. conductor <span class="bl"></span></td>
+        <td>11. predictable <span class="bl"></span></td></tr>
+    <tr><td>4. injector <span class="bl"></span></td>
+        <td>12. transportation <span class="bl"></span></td></tr>
+    <tr><td>5. subscription <span class="bl"></span></td>
+        <td>13. construction <span class="bl"></span></td></tr>
+    <tr><td>6. supporter <span class="bl"></span></td>
+        <td>14. depression <span class="bl"></span></td></tr>
+    <tr><td>7. production <span class="bl"></span></td>
+        <td>15. superstition <span class="bl"></span></td></tr>
+    <tr><td>8. spectacular <span class="bl"></span></td>
+        <td>16. direction <span class="bl"></span></td></tr>
+  </table>
+  <p class="hint">提示：第 15 题 superstition = super-(在上面) + stit-(站) + -ion。想想"站在上面的东西"和迷信有什么关系。</p>
+
+  <p class="foot">— 第 7 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十 · <span class="wheel-tag p">前缀中心</span> 辐射图：<span style="color:#a63a2a">un-</span>（不、没有）</h2>
+  <p class="hint">这次中心不是词根，而是<b>前缀</b>。周围每个单词都带着同一个前缀 un-，只是后面的词根不同。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#a63a2a">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub affix" style="--c:#a63a2a">
+      <span class="root">un-</span><span class="mean">不、没有</span><span class="tag">PREFIX 不</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">un- + happy<br>不快乐的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">un- + lock<br>锁上；解锁</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">un- + clear<br>不清楚的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">un- + safe<br>不安全的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">un- + pleasant<br>不愉快的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">un- + cover<br>揭示；发现</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">un- + known<br>已知的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">un- + fair<br>不公平的</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>换个方向看：</b>同一个前缀 un- 加在不同词根上，意思都是「不」，但整句意思要靠词根推出来。<br>
+    <b>再练手：</b>① 用 un- 造一个表示「不清楚的」的词：<span class="bl"></span>
+    &nbsp;&nbsp;② 用 un- 造一个表示「不幸运的」的词：<span class="bl"></span><br>
+    <b>小提醒：</b>并不是所有「不」都用 un-。in- / im- / dis- / non- 都能表示否定，区别在后面的词根能不能变。
+  </div>
+
+  <p class="foot">— 第 8 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十一 · <span class="wheel-tag p">前缀中心</span> 辐射图：<span style="color:#b5730f">re-</span>（再、又、回来）</h2>
+  <p class="hint">re- 是八年级最高频的前缀之一。注意：它有时候是「重新」，有时候是「回来」。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#b5730f">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub affix" style="--c:#b5730f">
+      <span class="root">re-</span><span class="mean">再、又、回</span><span class="tag">PREFIX 再</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">re- + read<br>重读</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">re- + build<br>重建</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">re- + write<br>重写</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">re- + pay<br>偿还</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">re- + use<br>重新使用</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">re- + load<br>重新加载</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">re- + turn<br>返回；归还</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">re- + play<br>重播</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>分类小挑战：</b>把上面 8 个词分成两类——「重新做一遍」和「回到原来」，各写几个：<br>
+    ① 重新做：<span class="bl"></span>、<span class="bl"></span>
+    &nbsp;&nbsp;② 回去：<span class="bl"></span>、<span class="bl"></span><br>
+    <b>注意 double-check：</b>re- + check = recheck，但更常见的说法是 double-check。再想想还有哪些词加 re- 会变得很常见？
+  </div>
+
+  <p class="foot">— 第 9 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十二 · <span class="wheel-tag s">后缀中心</span> 辐射图：<span style="color:#2f7d4f">-tion / -sion</span>（名词后缀）</h2>
+  <p class="hint">这次中心是<b>后缀</b>。周围都是「动词 + -tion」变成的名词——表示「做这件事」这件事本身。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#2f7d4f">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub affix" style="--c:#2f7d4f">
+      <span class="root">-tion</span><span class="mean">名词：动作、状态</span><span class="tag">SUFFIX 名词</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">decide + -tion<br>决定</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">produce + -tion<br>生产</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">invite + -tion<br>邀请</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">discuss + -sion<br>讨论</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">divide + -sion<br>分开；部门</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">explain + -ation<br>解释</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">inform + -ation<br>信息</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">educate + -ation<br>教育</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>为什么有的加 -tion，有的加 -sion？</b>答案是<b>看发音</b>：如果 tion 前面的音是 /ʃ/ 或者 /ʒ/，就写成 -sion（discuss → discussion）；否则是 -tion。<br>
+    <b>验证一下：</b>① decide → decis<b>ion</b>（读 /ʒ/）　② discuss → discus<b>sion</b>（读 /ʃ/）　你还能举一个例子吗？<span class="bl"></span><br>
+    <b>自己造：</b>用 -tion 造一个名词：<span class="bl"></span>（动词是：<span class="bl"></span>）
+  </div>
+
+  <p class="foot">— 第 10 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十三 · <span class="wheel-tag s">后缀中心</span> 辐射图：<span style="color:#6a3d9a">-ful / -less / -able</span>（形容词后缀）</h2>
+  <p class="hint">这三个后缀都在造形容词，但意思方向相反——这是最容易搞混的一组。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#6a3d9a">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub affix" style="--c:#6a3d9a">
+      <span class="root">-ful</span><span class="mean">充满……的</span><span class="tag">SUFFIX 形容词</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">use + -ful<br>有用的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">care + -ful<br>仔细的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">hope + -ful<br>有希望的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">help + -ful<br>有帮助的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">beauty + -ful<br>美丽的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">thank + -ful<br>感激的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">wonder + -ful<br>精彩的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">success + -ful<br>成功的</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>反向思考（这才是关键）：</b>如果 -ful 是「充满」，那 <b>-less</b> 就是「没有」——它们是<b>反义词</b>！<br>
+    ① use + -ful = useful（有用的）　　use + -less = useless（没用的）<br>
+    ② hope + -ful = hopeful（有希望的）　 hope + -less = hopeless（绝望的）<br>
+    <b>再填空：</b>care + -less = <span class="bl"></span>（<span class="bl"></span>）　　success + -less = <span class="bl"></span>（<span class="bl"></span>）<br>
+    <b>-able 家族：</b>read → readable（可读的）、comfort → comfortable（舒适的）、use → usable（可用的）
+  </div>
+
+  <p class="foot">— 第 11 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十四 · 易混前缀辨析（不用图了，比一比更清楚）</h2>
+  <p class="hint">这些前缀长得像、意思像，考试最容易选错。逐组对比记忆。</p>
+  <table>
+    <tr><th style="width:18%">对比组</th><th style="width:41%">A</th><th style="width:41%">B</th></tr>
+    <tr><td class="c"><b>im- / in-</b></td>
+        <td>im- 用在 <b>m / p / b</b> 开头前：impossible, impatient, impolite</td>
+        <td>in- 用在其他字母前：incorrect, invisible, inattention</td></tr>
+    <tr><td class="c"><b>ex- / e-</b></td>
+        <td>ex- = <b>往外</b>：export（出口）、exit（出口）、expose（暴露）</td>
+        <td>e- = <b>仅仅、去掉</b>：evaporate（蒸发）、erase（擦掉）、eject（弹出）</td></tr>
+    <tr><td class="c"><b>dis- / di-</b></td>
+        <td>dis- = <b>不、分开</b>：disagree、dislike、disturb</td>
+        <td>di- = <b>两个、分开</b>：divide、diverge、digress</td></tr>
+    <tr><td class="c"><b>un- / non-</b></td>
+        <td>un- 多用于<b>形容词</b>：unhappy、unfair、unusual</td>
+        <td>non- 多用于<b>名词</b>：nonstop、nonfiction、nonsense</td></tr>
+    <tr><td class="c"><b>anti- / counter-</b></td>
+        <td>anti- = <b>反对</b>：antibiotic（抗生素）、antifreeze（防冻液）</td>
+        <td>counter- = <b>反着做</b>：counterattack（反击）、counterpart（对应物）</td></tr>
+  </table>
+
+  <h2>练习十五 · 选一选（每题只选一个）</h2>
+  <table>
+    <tr><td style="width:50%">1. The word is (　)　A. impassable　B. inpassable</td>
+        <td style="width:50%">6. He (　) the mistake. A. erased　B. ex-ased</td></tr>
+    <tr><td>2. (　) is the opposite of export.<br>　　A. import　B. emport</td>
+        <td>7. This is a (　) bus. A. nonstop　B. unstop</td></tr>
+    <tr><td>3. Please (　) your horse. A. dismount　B. demount</td>
+        <td>8. She made a (　) mistake. A. non-　B. un-</td></tr>
+    <tr><td>4. (　) medicine can help. A. anti-　B. counter-</td>
+        <td>9. The class was (　) by the noise. A. disturbed　B. desturbed</td></tr>
+    <tr><td>5. We need to (　) the two groups. A. divide　B. devide</td>
+        <td>10. He gave a (　) reply. A. unimportant　B. nonimportant</td></tr>
+  </table>
+  <p class="hint">第 3 题提示：dismount = dis-(分开) + mount(骑)，「从马上下来」。<br>
+    第 10 题提示：important 是形容词还是名词？想想 un- 和 non- 的分工。</p>
+
+  <p class="foot">— 第 12 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十六 · 词缀中心写作题（以词缀为圆心造词）</h2>
+  <p class="hint">下面每个圆心是一个词缀。请围绕它写出 4 个你会的单词（可以查速查表），并写出中文意思。</p>
+
+  <table>
+    <tr><th style="width:12%">圆心</th><th style="width:6%">词性</th><th style="width:41%">我写的 4 个单词</th><th style="width:41%">对应的中文意思</th></tr>
+    <tr><td class="c"><b>un-</b></td><td class="c">前缀</td>
+        <td style="height:66px">1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td>
+        <td>1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td></tr>
+    <tr><td class="c"><b>re-</b></td><td class="c">前缀</td>
+        <td style="height:66px">1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td>
+        <td>1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td></tr>
+    <tr><td class="c"><b>-tion</b></td><td class="c">后缀</td>
+        <td style="height:66px">1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td>
+        <td>1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td></tr>
+    <tr><td class="c"><b>-ful</b></td><td class="c">后缀</td>
+        <td style="height:66px">1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td>
+        <td>1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td></tr>
+    <tr><td class="c"><b>pre-</b></td><td class="c">前缀</td>
+        <td style="height:66px">1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td>
+        <td>1. ____________<br>2. ____________<br>3. ____________<br>4. ____________</td></tr>
+  </table>
+
+  <h2>练习十七 · 「词缀中心」头脑风暴（限时 3 分钟）</h2>
+  <p class="hint">下面给了中心词缀 + 一个词根，请你在 3 分钟内写出所有能想到的单词，写满越多越好。</p>
+  <table>
+    <tr><th style="width:28%">中心 + 词根</th><th style="width:72%">我想到的单词（至少写 3 个）</th></tr>
+    <tr><td class="c"><b>un-</b> + happy</td><td style="height:40px">_____________________________________________</td></tr>
+    <tr><td class="c"><b>re-</b> + build</td><td style="height:40px">_____________________________________________</td></tr>
+    <tr><td class="c"><b>-able</b> + read</td><td style="height:40px">_____________________________________________</td></tr>
+    <tr><td class="c"><b>in-</b> + visible</td><td style="height:40px">_____________________________________________</td></tr>
+    <tr><td class="c"><b>-tion</b> + decide</td><td style="height:40px">_____________________________________________</td></tr>
+  </table>
+
+  <p class="foot">— 第 13 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十八 · 辐射图：<span style="color:#1f7a8c">-mit- / -miss-</span>（送、发出）</h2>
+  <p class="hint">这个家族和「送出去」有关。注意拼写变化：mit 在动词里，miss 在名词/过去式里。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#1f7a8c">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#1f7a8c">
+      <span class="root">mit / miss</span><span class="mean">送、发出</span><span class="tag">SEND</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">trans- + mit<br>传送；传播</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">per- + mit<br>允许</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">ad- + mit<br>承认</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">dis- + miss<br>解散；驳回</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">sub- + mit<br>提交；屈服</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">com- + mit<br>承诺；犯（罪）</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">o- + mit<br>省略</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">mit + -sion<br>任务；使命</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>最容易搞错的一组：</b>permit（允许）vs. permission（许可）vs. promise（承诺）——三个意思完全不同！<br>
+    <b>区分练：</b>① 老师<b>允许</b>我们离开 → <span class="bl"></span>
+    &nbsp;&nbsp;② 我向妈妈<b>承诺</b>认真完成 → <span class="bl"></span><br>
+    <b>再想想：</b>omitted（省略的）、submitted（提交的）、admitted（承认的）——
+    它们的<b>过去式</b>都是把 mit 变成 miss，对吗？试着自己写一个：
+    <span class="bl"></span>（过去式：<span class="bl"></span>）
+  </div>
+
+  <p class="foot">— 第 14 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>练习十九 · 辐射图：<span style="color:#7b3fa0">-vert- / -vers-</span>（转）</h2>
+  <p class="hint">-vert 是「转」，-vers 是「转」的名词/形容词形式。这一族词义差别很细，靠搭配区分。</p>
+  <div class="wheel-wrap">
+  <div class="wheel" style="--c:#7b3fa0">
+    <div class="link" style="transform: rotate(-90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(-42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(0deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(42.3deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(90deg) translateY(-1px); width:157px;"></div>
+    <div class="link" style="transform: rotate(137.7deg) translateY(-1px); width:182px;"></div>
+    <div class="link" style="transform: rotate(180deg) translateY(-1px); width:195px;"></div>
+    <div class="link" style="transform: rotate(-137.7deg) translateY(-1px); width:182px;"></div>
+
+    <div class="hub" style="--c:#7b3fa0">
+      <span class="root">vert / vers</span><span class="mean">转</span><span class="tag">TURN</span>
+    </div>
+    <div class="node" style="left:320px; top:48px;">
+      <div class="tip">con- + vert<br>转换；改变信仰</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:82px;">
+      <div class="tip">in- + vert<br>倒置；颠倒</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:515px; top:205px;">
+      <div class="tip">re- + vers + -e<br>相反；倒转</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:455px; top:328px;">
+      <div class="tip">di- + vert<br>转移；使转向</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:320px; top:362px;">
+      <div class="tip">a- + vert<br>防止；避开</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:328px;">
+      <div class="tip">ad- + vert + -ise<br>做广告</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:125px; top:205px;">
+      <div class="tip">vert + -ical<br>垂直的</div><div class="w blank"></div>
+    </div>
+    <div class="node" style="left:185px; top:82px;">
+      <div class="tip">vers + -atile<br>多才多艺的</div><div class="w blank"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="extension">
+    <b>看搭配猜意思：</b>① <b>convert</b> 通常搭配 convert sth <b>into</b> sth（把 A 转变成 B）
+    ② <b>reverse</b> 常常是名词/形容词：reverse the decision（推翻决定）、in reverse（反过来）
+    ③ <b>avert</b> = avert danger（避免危险）<br>
+    <b>自己练：</b>用 vert 造一个表示「垂直站立」的词：<span class="bl"></span>
+    &nbsp;&nbsp;用 vers 造一个表示「通用的、多用途的」词：<span class="bl"></span><br>
+    <b>延伸联想：</b>advertise（广告）里藏着 vers；conversation（对话）里也藏着 vers。想想为什么？
+  </div>
+
+  <p class="foot">— 第 15 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>八年级核心词汇 · 词根词缀标注速查表（1 / 2）</h2>
+  <p class="hint">这一页把八年级要学的核心词全部拆开。左边一列看一个，右边一列看一个，方便对照。<b>建议抄写一遍。</b></p>
+  <table>
+    <tr><th style="width:15%">单词</th><th style="width:28%">拆解</th><th style="width:15%">中文</th><th style="width:15%">单词</th><th style="width:27%">拆解</th><th style="width:15%">中文</th></tr>
+    <tr><td><b>education</b></td><td>edu(教) + -ation</td><td>教育</td><td><b>introduction</b></td><td>intro(向内) + duc(引导) + -tion</td><td>介绍</td></tr>
+    <tr><td><b>educate</b></td><td>edu(教) + -ate</td><td>教</td><td><b>introduce</b></td><td>intro + duc + -e</td><td>介绍</td></tr>
+    <tr><td><b>production</b></td><td>pro(向前) + duc + -tion</td><td>生产</td><td><b>produce</b></td><td>pro + duc + -e</td><td>生产</td></tr>
+    <tr><td><b>information</b></td><td>in(向内) + form(形状) + -ation</td><td>信息</td><td><b>transportation</b></td><td>trans(横过) + port + -ation</td><td>运输</td></tr>
+    <tr><td><b>transport</b></td><td>trans + port(运送)</td><td>运输</td><td><b>description</b></td><td>de(向下) + scrib(写) + -tion</td><td>描述</td></tr>
+    <tr><td><b>describe</b></td><td>de + scrib + -e</td><td>描述</td><td><b>prediction</b></td><td>pre(预先) + dict(说) + -ion</td><td>预测</td></tr>
+    <tr><td><b>predict</b></td><td>pre + dict</td><td>预测</td><td><b>construction</b></td><td>con(共同) + struct(建造) + -ion</td><td>建造</td></tr>
+    <tr><td><b>construct</b></td><td>con + struct</td><td>建造</td><td><b>instruction</b></td><td>in + struct + -ion</td><td>指导；说明</td></tr>
+    <tr><td><b>protection</b></td><td>pro + tect(保护) + -ion</td><td>保护</td><td><b>protect</b></td><td>pro + tect</td><td>保护</td></tr>
+    <tr><td><b>celebration</b></td><td>celebr(庆祝) + -ation</td><td>庆祝</td><td><b>celebrate</b></td><td>celebr + -ate</td><td>庆祝</td></tr>
+    <tr><td><b>invitation</b></td><td>in + vit(生命) + -ation</td><td>邀请</td><td><b>invite</b></td><td>in + vit + -e</td><td>邀请</td></tr>
+    <tr><td><b>situation</b></td><td>situ(位置) + -ation</td><td>情况</td><td><b>conversation</b></td><td>con + vers(转) + -ation</td><td>对话；交谈</td></tr>
+    <tr><td><b>direction</b></td><td>di(分开) + rect(直) + -ion</td><td>方向</td><td><b>direct</b></td><td>di + rect</td><td>直接的；指导</td></tr>
+    <tr><td><b>perfect</b></td><td>per(彻底) + fect(做)</td><td>完美的</td><td><b>perfection</b></td><td>per + fect + -ion</td><td>完美</td></tr>
+    <tr><td><b>advice</b></td><td>ad(向) + vice(看)</td><td>建议</td><td><b>advise</b></td><td>ad + vice</td><td>建议</td></tr>
+    <tr><td><b>divide</b></td><td>di + vid(分开) + -e</td><td>分开</td><td><b>division</b></td><td>di + vid + -ion</td><td>分开；部门</td></tr>
+  </table>
+
+  <div class="note">
+    <b>使用方法：</b>不要一个一个背单词！比如你记住了 <b>duct = 引导</b>，
+    那么 introduction（介绍）、production（生产）、conduct（引导）、instruction（说明）<b>四个词一次性拿下</b>。<br>
+    <b>每天做一件事：</b>翻开这一页，随机挑 5 个词盖住中文，只看拆解猜意思。猜错的圈出来，那就是你的薄弱词根。
+  </div>
+
+  <p class="foot">— 第 16 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>八年级核心词汇 · 词根词缀标注速查表（2 / 2）</h2>
+  <p class="hint">这一页重点是<b>后缀</b>——名词的 -ment / -tion / -ance、形容词的 -ful / -less / -able。</p>
+  <table>
+    <tr><th style="width:15%">单词</th><th style="width:28%">拆解</th><th style="width:15%">中文</th><th style="width:15%">单词</th><th style="width:27%">拆解</th><th style="width:15%">中文</th></tr>
+    <tr><td><b>development</b></td><td>develop + -ment</td><td>发展</td><td><b>environment</b></td><td>environ + -ment</td><td>环境</td></tr>
+    <tr><td><b>government</b></td><td>govern + -ment</td><td>政府</td><td><b>movement</b></td><td>move + -ment</td><td>运动</td></tr>
+    <tr><td><b>treatment</b></td><td>treat + -ment</td><td>治疗；对待</td><td><b>agreement</b></td><td>agree + -ment</td><td>协议；同意</td></tr>
+    <tr><td><b>argument</b></td><td>argu(争论) + -ment</td><td>争论</td><td><b>difference</b></td><td>differ + -ence</td><td>差别</td></tr>
+    <tr><td><b>appearance</b></td><td>appear + -ance</td><td>出现；外貌</td><td><b>performance</b></td><td>perform + -ance</td><td>表演；表现</td></tr>
+    <tr><td><b>importance</b></td><td>import + -ance</td><td>重要性</td><td><b>attendance</b></td><td>attend + -ance</td><td>出席</td></tr>
+    <tr><td><b>announcement</b></td><td>announce + -ment</td><td>公告</td><td><b>excitement</b></td><td>excite + -ment</td><td>兴奋</td></tr>
+    <tr><td><b>replacement</b></td><td>replace + -ment</td><td>替代</td><td><b>hopeless</b></td><td>hope + -less</td><td>绝望的</td></tr>
+    <tr><td><b>careless</b></td><td>care + -less</td><td>粗心的</td><td><b>useless</b></td><td>use + -less</td><td>没用的</td></tr>
+    <tr><td><b>harmful</b></td><td>harm + -ful</td><td>有害的</td><td><b>successful</b></td><td>success + -ful</td><td>成功的</td></tr>
+    <tr><td><b>painful</b></td><td>pain + -ful</td><td>疼痛的</td><td><b>colourful</b></td><td>colour + -ful</td><td>多彩的</td></tr>
+    <tr><td><b>unbelievable</b></td><td>un + believe + -able</td><td>难以置信的</td><td><b>comfortable</b></td><td>comfort + -able</td><td>舒适的</td></tr>
+    <tr><td><b>impossible</b></td><td>im + possible</td><td>不可能的</td><td><b>invisible</b></td><td>in + visible</td><td>看不见的</td></tr>
+    <tr><td><b>impatient</b></td><td>im + patient</td><td>不耐烦的</td><td><b>impolite</b></td><td>im + polite</td><td>无礼的</td></tr>
+    <tr><td><b>incorrect</b></td><td>in + correct</td><td>不正确的</td><td><b>disagreement</b></td><td>dis + agree + -ment</td><td>意见不一</td></tr>
+    <tr><td><b>international</b></td><td>inter(在……之间) + nation + -al</td><td>国际的</td><td><b>unexpected</b></td><td>un + expect + -ed</td><td>意外的</td></tr>
+  </table>
+
+  <div class="note">
+    <b>后缀规律一句话总结：</b><br>
+    · <b>-ment / -tion / -ance / -ence</b> → 名词（做这件事、这个状态）<br>
+    · <b>-ful / -less / -able / -ous / -al / -ive</b> → 形容词（什么样的）<br>
+    · <b>-ly</b> → 副词（怎么样地）　<b>-er / -or / -ist</b> → 名词（人或器物）<br>
+    <b>特别提醒 -able / -ible：</b>两个都对，习惯是能加在<b>动词</b>后面（comfort → comfortable），
+    不能加在<b>名词</b>后面。看到 -able 就想「这是形容词」。
+  </div>
+
+  <p class="foot">— 第 17 页 / 共 23 页 —</p>
+</div>
+
+<!-- ================= PAGE 8-10 : ANSWERS ================= --><div class="page">
+  <h2>★ 参考答案（第 1 页 · 示例与练习一）</h2>
+
+  <h3>示例图 -spect-（8 个词）</h3>
+  <table class="ans">
+    <tr><td style="width:50%">re- + spect → <b>respect</b> 尊敬</td>
+        <td style="width:50%">spect + -or → <b>spectator</b> 观众</td></tr>
+    <tr><td>in- + spect → <b>inspect</b> 检查</td>
+        <td>spect + -rum → <b>spectrum</b> 光谱</td></tr>
+    <tr><td>pro- + spect → <b>prospect</b> 前景；指望</td>
+        <td>retro- + spect → <b>retrospect</b> 回顾</td></tr>
+    <tr><td>sus- + spect → <b>suspect</b> 怀疑；嫌疑人</td>
+        <td>con- + spic- + -ous → <b>conspicuous</b> 显眼的</td></tr>
+  </table>
+  <p>拓展题（浏览、扫视）：<b>survey</b> / <b>browse</b> / <b>scan</b> 均可。</p>
+
+  <h3>练习一 · -port-（8 个词）</h3>
+  <table class="ans">
+    <tr><td style="width:50%">trans- + port → <b>transport</b> 运输</td>
+        <td style="width:50%">port + -able → <b>portable</b> 可携带的</td></tr>
+    <tr><td>im- + port → <b>import</b> 进口</td>
+        <td>port + -er → <b>porter</b> 搬运工</td></tr>
+    <tr><td>ex- + port → <b>export</b> 出口</td>
+        <td>pass- + port → <b>passport</b> 护照</td></tr>
+    <tr><td>sup- + port → <b>support</b> 支持</td>
+        <td>re- + port → <b>report</b> 报告</td></tr>
+  </table>
+  <p>延伸：① porter 搬运工　② portable 便携的　③ 一对反义词示例：<b>import / export</b>（进口/出口）、<b>transport / …</b>（transport 运输 / … 无固定对应反义词，写 <b>export</b> 即可）。</p>
+
+  <h2>★ 参考答案（练习二 · -duc-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">in- + duc + -e → <b>introduce</b> 介绍</td>
+        <td style="width:50%">de- + duc + -e → <b>deduce</b> 推断</td></tr>
+    <tr><td>con- + duct → <b>conduct</b> 引导；指挥</td>
+        <td>se- + duc + -e → <b>seduce</b> 诱惑</td></tr>
+    <tr><td>pro- + duc + -e → <b>produce</b> 生产</td>
+        <td>duct + -or → <b>conductor</b> 指挥家；导体</td></tr>
+    <tr><td>re- + duc + -e → <b>reduce</b> 减少</td>
+        <td>pro- + duc + -tion → <b>production</b> 生产；产品</td></tr>
+  </table>
+  <p>规律题：① conductor　② produce → production。规律：动词含 <b>-duct-</b>，名词含 <b>-duc-</b>（conductor 中的 -duct- 也在，注意 conductor = conduct + -or）。</p>
+
+  <h2>★ 参考答案（练习三 · -ject-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">pro- + ject → <b>project</b> 投射；项目</td>
+        <td style="width:50%">sub- + ject → <b>subject</b> 主题；从属的</td></tr>
+    <tr><td>re- + ject → <b>reject</b> 拒绝</td>
+        <td>e- + ject → <b>eject</b> 弹出</td></tr>
+    <tr><td>in- + ject → <b>inject</b> 注射</td>
+        <td>de- + ject + -ed → <b>dejected</b> 沮丧的</td></tr>
+    <tr><td>ob- + ject → <b>object</b> 反对；物体</td>
+        <td>inter- + ject → <b>interject</b> 插入；打断</td></tr>
+  </table>
+  <p>造词题：答案开放，只要前缀 + ject 成立、意思讲得通即可。例如 <b>deject / inject</b> 组合等。</p>
+
+  <p class="foot">— 第 18 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>★ 参考答案（练习四 · -scrib-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">de- + scrib + -e → <b>describe</b> 描述</td>
+        <td style="width:50%">manu- + script → <b>manuscript</b> 手稿</td></tr>
+    <tr><td>pre- + scrib + -e → <b>prescribe</b> 开处方；规定</td>
+        <td>scrib + -ble → <b>scribble</b> 涂鸦</td></tr>
+    <tr><td>sub- + scrib + -e → <b>subscribe</b> 订阅</td>
+        <td>post- + script → <b>postscript</b> 附言</td></tr>
+    <tr><td>trans- + scrib + -e → <b>transcribe</b> 抄写</td>
+        <td>con- + script → <b>conscript</b> 召集；征兵</td></tr>
+  </table>
+
+  <h2>★ 参考答案（练习五 · 找词根）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">1. port（运送）</td><td style="width:50%">7. dict（说、讲）</td></tr>
+    <tr><td>2. struct（建造）</td><td>8. press（压）</td></tr>
+    <tr><td>3. tract（拉、拖）</td><td>9. duc（引导）</td></tr>
+    <tr><td>4. mit（送、发出）</td><td>10. fac（做、制造）</td></tr>
+    <tr><td>5. manu（手）</td><td>11. aud（听）</td></tr>
+    <tr><td>6. ped（脚）</td><td>12. bio（生命）</td></tr>
+  </table>
+
+  <h2>★ 参考答案（练习六 · 拼装题）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">1. inspect 检查</td><td style="width:50%">11. express 表达</td></tr>
+    <tr><td>2. export 出口</td><td>12. invert 倒置；颠倒</td></tr>
+    <tr><td>3. subject 主题；从属的</td><td>13. convert 转换；改变</td></tr>
+    <tr><td>4. conduct 引导；指挥； Conduct 传导</td><td>14. emit 发出（光、热、声音）</td></tr>
+    <tr><td>5. describe 描述</td><td>15. admit 承认；准许进入</td></tr>
+    <tr><td>6. produce 生产</td><td>16. permit 允许</td></tr>
+    <tr><td>7. transport 运输</td><td>17. impress 给……留下印象</td></tr>
+    <tr><td>8. reject 拒绝</td><td>18. attract 吸引</td></tr>
+    <tr><td>9. predict 预测</td><td>19. construct 建造</td></tr>
+    <tr><td>10. obstruct 阻碍</td><td>20. contract 合同；收缩</td></tr>
+  </table>
+
+  <h2>★ 参考答案（练习七 · 归类）</h2>
+  <table class="ans">
+    <tr><th style="width:25%">词根</th><th style="width:75%">三个单词</th></tr>
+    <tr><td class="c">port</td><td>transport　exporter　support</td></tr>
+    <tr><td class="c">spect</td><td>inspect　respect　prospect</td></tr>
+    <tr><td class="c">struct</td><td>instruction　structure　construct</td></tr>
+    <tr><td class="c">press</td><td>depression　impression　expression</td></tr>
+  </table>
+
+  <p class="foot">— 第 19 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>★ 参考答案（练习八 · 短文填空）</h2>
+  <p style="font-size:10.5pt; line-height:2">
+    1. <b>transport</b>　2. <b>production</b>　3. <b>without</b>　4. <b>inspect</b>　5. <b>reject</b>　6. <b>decision</b>　7. <b>not / the opposite</b>
+  </p>
+
+  <h2>★ 参考答案（练习九 · 词根猜义）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">1. 检查员</td><td style="width:50%">9. 拒绝</td></tr>
+    <tr><td>2. 便携的</td><td>10. 介绍</td></tr>
+    <tr><td>3. 指挥家；售票员；导体</td><td>11. 可预测的</td></tr>
+    <tr><td>4. 注射器；注射者</td><td>12. 运输</td></tr>
+    <tr><td>5. 订阅；订购</td><td>13. 建造；构造</td></tr>
+    <tr><td>6. 支持者</td><td>14. 沮丧；萧条</td></tr>
+    <tr><td>7. 生产；产量</td><td>15. 迷信</td></tr>
+    <tr><td>8. 壮观的；引人注目的</td><td>16. 方向；指导</td></tr>
+  </table>
+
+  <div class="note" style="margin-top:12px">
+    <b>错题订正建议：</b>把做错的词抄到错题本上，写清楚是<b>前缀</b>记错了（比如把 im- 记成「进口」却忘了它也是「不」）、<b>词根</b>记错了，还是<b>后缀词性</b>判断错了。
+    另外把这张卷子里做对的词根再抄一遍——<b>抄正确单词比抄错题更有用</b>，因为你在建立词根库，不是在攒错题。
+  </div>
+
+  <h3 style="margin-top:12px">本套练习涉及的词根清单（背下来这 20 个，写单词快一倍）</h3>
+  <table class="ans">
+    <tr><td style="width:50%">spect / vid — 看</td><td style="width:50%">port — 运送</td></tr>
+    <tr><td>duc / duct — 引导</td><td>ject — 投、掷</td></tr>
+    <tr><td>scrib / script — 写</td><td>dict — 说、讲</td></tr>
+    <tr><td>struct — 建造</td><td>vert / vers — 转</td></tr>
+    <tr><td>press — 压</td><td>tract — 拉、拖</td></tr>
+    <tr><td>mit / miss — 送、发出</td><td>fac / fect — 做、制造</td></tr>
+    <tr><td>manu — 手</td><td>ped — 脚</td></tr>
+    <tr><td>aud — 听</td><td>bio — 生命</td></tr>
+    <tr><td>geo — 地球</td><td>tele — 远</td></tr>
+    <tr><td>micro — 小</td><td>log / -logy — 词、学科</td></tr>
+  </table>
+
+  <p class="foot">— 第 20 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>★ 参考答案（练习十 · 前缀中心 un-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">un- + happy → <b>unhappy</b> 不快乐的</td>
+        <td style="width:50%">un- + pleasant → <b>unpleasant</b> 不愉快的</td></tr>
+    <tr><td>un- + lock → <b>unlock</b> 解锁</td><td>un- + cover → <b>uncover</b> 揭示；发现</td></tr>
+    <tr><td>un- + clear → <b>unclear</b> 不清楚的</td><td>un- + known → <b>unknown</b> unknown 未知</td></tr>
+    <tr><td>un- + safe → <b>unsafe</b> 不安全的</td><td>un- + fair → <b>unfair</b> 不公平的</td></tr>
+  </table>
+  <p>延伸：① unclear 不清楚的　② unlucky 不幸运的。</p>
+
+  <h2>★ 参考答案（练习十一 · 前缀中心 re-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">re- + read → <b>reread</b> 重读</td>
+        <td style="width:50%">re- + use → <b>reuse</b> 重新使用；再利用</td></tr>
+    <tr><td>re- + build → <b>rebuild</b> 重建</td><td>re- + load → <b>reload</b> 重新加载</td></tr>
+    <tr><td>re- + write → <b>rewrite</b> 重写</td><td>re- + turn → <b>return</b> 返回；归还</td></tr>
+    <tr><td>re- + pay → <b>repay</b> 偿还</td><td>re- + play → <b>replay</b> 重播</td></tr>
+  </table>
+  <p>分类：① 重新做一遍：reread / rebuild / rewrite / replay　② 回到原来：return / repay / reload / reuse。</p>
+
+  <h2>★ 参考答案（练习十二 · 后缀中心 -tion/-sion）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">decide + -tion → <b>decision</b> 决定</td>
+        <td style="width:50%">divide + -sion → <b>division</b> 分开；部门</td></tr>
+    <tr><td>produce + -tion → <b>production</b> 生产</td><td>explain + -ation → <b>explanation</b> 解释</td></tr>
+    <tr><td>invite + -tion → <b>invitation</b> 邀请</td><td>inform + -ation → <b>information</b> 信息</td></tr>
+    <tr><td>discuss + -sion → <b>discussion</b> 讨论</td><td>educate + -ation → <b>education</b> 教育</td></tr>
+  </table>
+  <p>规律题：读音是 /ʃ/ 或 /ʒ/ 时写成 -sion，其他写成 -tion。举例子：<b>permission</b>（-ss- 读 /ʃ/）、<b>expression</b>（-ss- 读 /ʃ/）。<br>
+  自造示例：<b>organization</b>（organize + -ation）等。</p>
+
+  <h2>★ 参考答案（练习十三 · 后缀中心 -ful/-less/-able）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">use + -ful → <b>useful</b> 有用的</td>
+        <td style="width:50%">beauty + -ful → <b>beautiful</b> 美丽的</td></tr>
+    <tr><td>care + -ful → <b>careful</b> 仔细的</td><td>thank + -ful → <b>thankful</b> 感激的</td></tr>
+    <tr><td>hope + -ful → <b>hopeful</b> 有希望的</td><td>wonder + -ful → <b>wonderful</b> 精彩的</td></tr>
+    <tr><td>help + -ful → <b>helpful</b> 有帮助的</td><td>success + -ful → <b>successful</b> 成功的</td></tr>
+  </table>
+  <p>反向填空：care + -less = <b>careless</b>（粗心的）　success + -less = <b>successless</b>（无成功的；更常见 successful 的反义是 unsuccessful，答案不唯一）。</p>
+
+  <p class="foot">— 第 21 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>★ 参考答案（练习十四 · 易混前缀辨析）</h2>
+  <table class="ans">
+    <tr><th style="width:22%">对比组</th><th style="width:39%">A</th><th style="width:39%">B</th></tr>
+    <tr><td class="c"><b>im- / in-</b></td>
+        <td>im- 用于 <b>m / p / b</b> 前：impossible, impatient, impolite</td>
+        <td>in- 用于其他字母前：incorrect, invisible, inattention</td></tr>
+    <tr><td class="c"><b>ex- / e-</b></td>
+        <td>ex- = <b>往外</b>：export, exit, expose</td>
+        <td>e- = <b>去掉、仅仅</b>：evaporate, erase, eject</td></tr>
+    <tr><td class="c"><b>dis- / di-</b></td>
+        <td>dis- = <b>不、分开</b>：disagree, dislike, disturb</td>
+        <td>di- = <b>两个、分开</b>：divide, diverge, digress</td></tr>
+    <tr><td class="c"><b>un- / non-</b></td>
+        <td>un- 多用于<b>形容词</b>：unhappy, unfair, unusual</td>
+        <td>non- 多用于<b>名词</b>：nonstop, nonfiction, nonsense</td></tr>
+    <tr><td class="c"><b>anti- / counter-</b></td>
+        <td>anti- = <b>反对</b>：antibiotic, antifreeze</td>
+        <td>counter- = <b>反着做</b>：counterattack, counterpart</td></tr>
+  </table>
+
+  <h2>★ 参考答案（练习十五 · 选一选）</h2>
+  <p>1. A　2. A　3. A　4. A　5. A　6. A　7. A　8. A　9. A　10. <b>B</b></p>
+  <p style="font-size:10pt">第 10 题：important 是<b>形容词</b>（重要的），所以用 un- → <b>unimportant</b>（不重要的）。</p>
+
+  <h2>★ 参考答案（练习十六 · 词缀中心写作）</h2>
+  <table class="ans">
+    <tr><th style="width:14%">圆心</th><th style="width:43%">参考单词</th><th style="width:43%">中文</th></tr>
+    <tr><td class="c"><b>un-</b></td>
+        <td>unhappy, unfair, unknown, unsafe<br>unusual, unhelpful, uncomfortable</td>
+        <td>不快乐的，不公平的，未知的，不安全的<br>不寻常的，没帮助的，不舒服的</td></tr>
+    <tr><td class="c"><b>re-</b></td>
+        <td>rebuild, reread, rewrite, replay<br>return, repay, reload, reuse</td>
+        <td>重建，重读，重写，重播<br>返回，偿还，重新加载，再利用</td></tr>
+    <tr><td class="c"><b>-tion</b></td>
+        <td>decision, production, invitation, education<br>information, explanation, discussion</td>
+        <td>决定，生产，邀请，教育<br>信息，解释，讨论</td></tr>
+    <tr><td class="c"><b>-ful</b></td>
+        <td>useful, careful, hopeful, helpful<br>beautiful, thankful, wonderful, successful</td>
+        <td>有用的，仔细的，有希望的，有帮助的<br>美丽的，感激的，精彩的，成功的</td></tr>
+    <tr><td class="c"><b>pre-</b></td>
+        <td>preview, predict, prepare, prevent<br>prescribe, president, prefix</td>
+        <td>预览，预测，准备，防止<br>开处方，总统，前缀</td></tr>
+  </table>
+
+  <h2>★ 参考答案（练习十七 · 头脑风暴）</h2>
+  <table class="ans">
+    <tr><th style="width:28%">中心 + 词根</th><th style="width:72%">参考</th></tr>
+    <tr><td class="c">un- + happy</td><td>unhappy（不快乐的）, unhappily（不快乐地）, unhappiness（不幸福）</td></tr>
+    <tr><td class="c">re- + build</td><td>rebuild（重建）, rebuildable, rebuilding（重建中）</td></tr>
+    <tr><td class="c">-able + read</td><td>readable（可读的）, readability（可读性）, rereadable, unreadable（不可读的）</td></tr>
+    <tr><td class="c">in- + visible</td><td>invisible（看不见的）, invisibility（隐形）, invisibly（不可见地）</td></tr>
+    <tr><td class="c">-tion + decide</td><td>decision（决定）, decision-maker（决策者）, decisional, indecision（犹豫不决）</td></tr>
+  </table>
+
+  <p class="foot">— 第 22 页 / 共 23 页 —</p>
+</div><div class="page">
+  <h2>★ 参考答案（练习十八 · -mit-/-miss-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">trans- + mit → <b>transmit</b> 传送；传播</td>
+        <td style="width:50%">com- + mit → <b>commit</b> 承诺；犯（罪）</td></tr>
+    <tr><td>per- + mit → <b>permit</b> 允许</td><td>o- + mit → <b>omit</b> 省略</td></tr>
+    <tr><td>ad- + mit → <b>admit</b> 承认</td><td>mis- + sion → <b>mission</b> 任务；使命</td></tr>
+    <tr><td>dis- + miss → <b>dismiss</b> 解散；驳回；不予考虑</td>
+        <td>sub- + mit → <b>submit</b> 提交；屈服</td></tr>
+  </table>
+  <p>区分：① <b>permit</b>（允许）② <b>promise</b>（承诺）。<br>
+  过去式：omit → <b>omitted</b>；submit → <b>submitted</b>；admit → <b>admitted</b>。自己写一个：<b>emit → emitted</b>（发出）。</p>
+
+  <h2>★ 参考答案（练习十九 · -vert-/-vers-）</h2>
+  <table class="ans">
+    <tr><td style="width:50%">con- + vert → <b>convert</b> 转换；改变信仰</td>
+        <td style="width:50%">ad- + vert + -ise → <b>advertise</b> 做广告</td></tr>
+    <tr><td>in- + vert → <b>invert</b> 倒置；颠倒</td><td>vert + -ical → <b>vertical</b> 垂直的</td></tr>
+    <tr><td>re- + vers + -e → <b>reverse</b> 相反；倒转</td><td>vers + -atile → <b>versatile</b> 多才多艺的</td></tr>
+    <tr><td>di- + vert → <b>divert</b> 转移；使转向</td>
+        <td>a- + vert → <b>avert</b> 防止；避开</td></tr>
+  </table>
+  <p>自造：vertical（垂直的）、versatile（通用的，多才多艺的）。<br>
+  联想：advertise（广告）、conversation（对话）、universe（宇宙）、diverse（多样的）、anniversary（周年纪念日）里都藏着 vers。</p>
+
+  <h2>★ 两页速查表怎么用</h2>
+  <div class="note">
+    <b>① 每天 5 分钟，滚动复习：</b>把速查表 1 和 2 打印一份（或就用这一份），每天随机挑 5 个词盖住中文，只看拆解猜意思。<br>
+    <b>② 建立"词根家庭"：</b>每学一个新词根，写下你认识的所有同根词，写在速查表空白处或错题本上。<br>
+    <b>③ 重点词根清单（按考试频率排序）：</b><br>
+    <b>★★★★★</b> duct 引导 · port 运送 · spect 看 · ject 投掷 · scrib 写 · dict 说 · struct 建造<br>
+    <b>★★★★</b> mit 送 · vert 转 · press 压 · tract 拉 · fac 做 · manu 手 · ped 脚 · aud 听<br>
+    <b>★★★</b> bio 生命 · geo 地球 · tele 远 · micro 小 · aqua 水 · terr 土地 · log 词<br>
+    <b>④ 后缀优先级：</b>名词后缀（-tion/-ment/-ance）出现频率最高，先把这几个吃透。
+  </div>
+
+  <p class="foot">— 第 23 页 / 共 23 页 —</p>
+</div>
+
+</body>
+</html>
