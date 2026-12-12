@@ -30,6 +30,24 @@
 
 支持 **1-9 年级**切换，词汇量按年级递增（G1 约 13 词 → G9 约 259 词）。学习进度保存在浏览器 localStorage，刷新不丢。
 
+## 学习机制（帮助真正记住）
+
+| 机制 | 实现 |
+|---|---|
+| 间隔复习 | 答对后熟练度 +1，复习间隔按 1→2→4→7→15→30 天拉长；到期的词出现在首页「今日学习」 |
+| 错题重练 | 答错立刻从「已掌握」移除、熟练度归零、下次复习时间设为当前；错题模式只练错题 |
+| 即时讲解 | 每题答完立即显示构词拆解（如 `unfair = un- + fair → 不公平的`）和下次复习日期 |
+| 自适应出题 | 按「累计答错次数 × 10 + (6-熟练度) × 4 + 到期加权 20」排序，薄弱词优先进入测验 |
+| 错误次数累计 | 即使后来答对，err 计数保留，薄弱判断不会被短期正确掩盖 |
+
+学习数据存在浏览器 localStorage，刷新不丢。
+
+自动化测试：
+```bash
+node tests/e2e-learning.js https://lotosbin.github.io/xuexi/index.html
+node tests/e2e-battle.js  https://lotosbin.github.io/xuexi/battle.html
+```
+
 ## 配套教材来源
 
 站内「📚 配套教材」板块链接到开源项目 **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)**（⭐ 8.5 万+），该项目收录小学到大学各版本教材 PDF，免费、无水印。

@@ -18,10 +18,10 @@ async function waitStable(p1,p2){
   for(let i=0;i<30;i++){
     await sleep(300);
     try{
-      const a=await p1.evaluate(()=>({r:ST.round,a:ST.ans,q:ST.q&&ST.q.text,ph:ST.phase}));
-      const c=await p2.evaluate(()=>({r:ST.round,a:ST.ans,q:ST.q&&ST.q.text,ph:ST.phase}));
-      if(a.r===c.r && a.q===c.q && a.a.A===null && a.a.B===null && c.a.A===null && c.a.B===null
-         && a.ph==='playing' && c.ph==='playing') return true;
+      const a=await p1.evaluate(()=>({a:ST.ans,qA:ST.qA&&ST.qA.id,qB:ST.qB&&ST.qB.id,ph:ST.phase}));
+      const c=await p2.evaluate(()=>({a:ST.ans,qA:ST.qA&&ST.qA.id,qB:ST.qB&&ST.qB.id,ph:ST.phase}));
+      if(a.ph==='playing'&&c.ph==='playing'&&a.qA&&a.qB&&a.qA===c.qA&&a.qB===c.qB
+         && a.a.A===null&&a.a.B===null&&c.a.A===null&&c.a.B===null) return true;
     }catch(e){}
   }
   return false;
@@ -53,20 +53,20 @@ async function waitStable(p1,p2){
     const out={};
     const orig=Math.random;
     // 连续攻击
-    ST={phase:'playing',q:{ans:0},ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:1};
+    const Q={ans:0};ST={phase:'playing',qA:Q,qB:Q,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:1,cd:0};
     Math.random=()=>0.1;
     const dmg=[];
-    for(let i=0;i<3;i++){ST.ans={A:null,B:null};resolve('A',0);dmg.push(8+(ST.A.streak-1)*4);}
+    for(let i=0;i<3;i++){ST.ans={A:null,B:null};resolve('A',0,ST.qA);dmg.push(8+(ST.A.streak-1)*4);}
     out.streak=dmg;
     // 加盾打断连击
-    Math.random=()=>0.9; ST.ans={A:null,B:null}; resolve('A',0);
+    Math.random=()=>0.9; ST.ans={A:null,B:null}; resolve('A',0,ST.qA);
     out.streakAfterShield=ST.A.streak;
     out.shield=ST.A.shield;
     // 答错扣盾
-    Math.random=()=>0.1; ST.ans={A:null,B:null}; resolve('A',1);
+    Math.random=()=>0.1; ST.ans={A:null,B:null}; resolve('A',1,ST.qA);
     out.shieldAfterWrong=ST.A.shield;
     // 胜负
-    ST.B.hp=3; ST.ans={A:null,B:null}; Math.random=()=>0.1; resolve('A',0);
+    ST.B.hp=3; ST.ans={A:null,B:null}; Math.random=()=>0.1; resolve('A',0,ST.qA);
     out.endPhase=ST.phase; out.winner=ST.winner;
     Math.random=orig;
     return out;
@@ -86,50 +86,59 @@ async function waitStable(p1,p2){
 
   const room='E2E'+Math.floor(Math.random()*9000+1000);
   await p1.fill('#codeA',room); await p1.click('#btnCreate');
-  await p1.waitForFunction(()=>started&&ST.phase==='waiting',{timeout:20000}).catch(()=>{});
+  await p1.waitForFunction(()=>started&&ST.phase==='waiting',null,{timeout:20000}).catch(()=>{});
   check('设备1 创建后直接进入房间', await p1.isVisible('#arena') && await p1.isVisible('#roomBar'),
         '房间号='+await p1.textContent('#arenaRoom'));
 
   await p2.fill('#codeB',room); await p2.click('#btnJoin');
   // 条件等待，别用固定 sleep
-  await p1.waitForFunction(()=>started&&ST.phase==='playing'&&!!ST.q,{timeout:25000}).catch(()=>{});
-  await p2.waitForFunction(()=>started&&!!ST.q,{timeout:25000}).catch(()=>{});
+  await p1.waitForFunction(()=>ST.phase==='countdown',null,{timeout:20000}).catch(()=>{});
+  check('双方就位后进入倒计时', await p1.evaluate(()=>ST.phase==='countdown'));
+  check('倒计时从 3 开始', await p1.evaluate(()=>ST.cd<=3 && ST.cd>=1), 'cd='+await p1.evaluate(()=>ST.cd));
+  await p1.waitForFunction(()=>ST.phase==='playing'&&!!ST.qA&&!!ST.qB,null,{timeout:15000}).catch(()=>{});
+  await p2.waitForFunction(()=>ST.phase==='playing'&&!!ST.qA,null,{timeout:15000}).catch(()=>{});
   check('设备2 加入房间', (await p2.textContent('#statusB')).includes('等待房主'));
   check('双方进入对战区', await p1.isVisible('#arena') && await p2.isVisible('#arena'));
 
-  const q1=await p1.evaluate(()=>ST.q&&ST.q.text), q2=await p2.evaluate(()=>ST.q&&ST.q.text);
-  check('题目跨设备同步', !!q1 && q1===q2, q1);
+  const qa=await p1.evaluate(()=>ST.qA.text), qb=await p2.evaluate(()=>ST.qB.text);
+  check('双方题目各自独立', !!qa && !!qb, 'A:'+qa+' / B:'+qb);
+  const myQ=await p1.evaluate(()=>ST.qA.id), otherQ=await p2.evaluate(()=>ST.qA.id);
+  check('同一方的题目两端一致', myQ===otherQ);
 
   // 设备1 答对
-  await p1.evaluate(()=>{ const i=ST.q.ans; const b=document.querySelectorAll('#qA .opt')[i]; if(b)b.click(); });
-  await p2.waitForFunction(()=>ST.ans.A!==null,{timeout:10000}).catch(()=>{});
-  await sleep(300);
-  const seenByP2=await p2.evaluate(()=>ST.ans.A);
-  check('答题结果跨设备同步', seenByP2==='right', '设备2看到设备1='+seenByP2);
+  // 设备1 答自己的题，答完立即换新题（不等设备2）
+  const beforeA=await p1.evaluate(()=>ST.qA.id);
+  await p1.evaluate(()=>{const b=document.querySelectorAll('#qA .opt')[ST.qA.ans];if(b)b.click();});
+  await p1.waitForFunction(id=>ST.qA.id!==id,beforeA,{timeout:8000}).catch(()=>{});
+  check('答完立即换新题（不等对手）', await p1.evaluate(id=>ST.qA.id!==id, beforeA));
+  await p2.waitForFunction(()=>ST.A.right+ST.A.wrong>0,null,{timeout:8000}).catch(()=>{});
+  const seenByP2=await p2.evaluate(()=>({r:ST.A.right,w:ST.A.wrong}));
+  check('答题结果跨设备同步', seenByP2.r+seenByP2.w>0, JSON.stringify(seenByP2));
 
-  // 设备2 答错
-  const cur=await p2.evaluate(()=>({ans:ST.q.ans,mine:ST.ans.B}));
-  if(cur.mine===null) await p2.evaluate(i=>{const b=document.querySelectorAll('#qB .opt')[i];if(b)b.click();},(cur.ans+1)%4);
-  await p1.waitForFunction(()=>ST.ans.B!==null,{timeout:10000}).catch(()=>{});
+  // 设备2 答自己的题
+  await p2.evaluate(()=>{const b=document.querySelectorAll('#qB .opt')[ST.qB.ans];if(b)b.click();});
+  await p1.waitForFunction(()=>ST.B.right+ST.B.wrong>0,null,{timeout:8000}).catch(()=>{});
   const stable1=await waitStable(p1,p2);
   check('状态同步前双方静止', stable1);
-  const s1=await p1.evaluate(()=>({r:ST.round,a:ST.ans,hpA:ST.A.hp,hpB:ST.B.hp}));
-  const s2=await p2.evaluate(()=>({r:ST.round,a:ST.ans,hpA:ST.A.hp,hpB:ST.B.hp}));
+  const s1=await p1.evaluate(()=>({hpA:ST.A.hp,hpB:ST.B.hp,shA:ST.A.shield,shB:ST.B.shield,rA:ST.A.right,wA:ST.A.wrong,rB:ST.B.right,wB:ST.B.wrong}));
+  const s2=await p2.evaluate(()=>({hpA:ST.A.hp,hpB:ST.B.hp,shA:ST.A.shield,shB:ST.B.shield,rA:ST.A.right,wA:ST.A.wrong,rB:ST.B.right,wB:ST.B.wrong}));
   check('战斗状态双向同步', JSON.stringify(s1)===JSON.stringify(s2), JSON.stringify(s1));
 
-  // 连续多回合
-  let advanced=0;
+  // 连续多回合：各自答自己的题，验证双方题目都持续换新
+  let advancedA=0, advancedB=0;
   for(let i=0;i<4;i++){
-    const before=await p1.evaluate(()=>ST.round);
-    await p1.evaluate(()=>{const b=document.querySelectorAll('#qA .opt')[ST.q.ans];if(b)b.click();});
-    await sleep(250);
-    const c=await p2.evaluate(()=>({ans:ST.q.ans,mine:ST.ans.B}));
-    if(c.mine===null) await p2.evaluate(i=>{const b=document.querySelectorAll('#qB .opt')[i];if(b)b.click();},c.ans);
-    await sleep(1600);
-    const after=await p1.evaluate(()=>ST.round);
-    if(after>before) advanced++;
+    const bA=await p1.evaluate(()=>ST.qA.id);
+    const bB=await p2.evaluate(()=>ST.qB.id);
+    await p1.evaluate(()=>{const b=document.querySelectorAll('#qA .opt')[ST.qA.ans];if(b)b.click();});
+    await p2.evaluate(()=>{const b=document.querySelectorAll('#qB .opt')[ST.qB.ans];if(b)b.click();});
+    await p1.waitForFunction(id=>ST.qA.id!==id,bA,{timeout:8000}).catch(()=>{});
+    await p2.waitForFunction(id=>ST.qB.id!==id,bB,{timeout:8000}).catch(()=>{});
+    if(await p1.evaluate(id=>ST.qA.id!==id,bA)) advancedA++;
+    if(await p2.evaluate(id=>ST.qB.id!==id,bB)) advancedB++;
   }
-  check('多回合持续推进', advanced>=3, advanced+'/4 回合推进');
+  check('多回合持续推进', advancedA>=3&&advancedB>=3, `A:${advancedA}/4 B:${advancedB}/4`);
+  const tallies=await p1.evaluate(()=>({A:ST.A.right+ST.A.wrong,B:ST.B.right+ST.B.wrong}));
+  check('双方各自都答了题', tallies.A>=3&&tallies.B>=3, JSON.stringify(tallies));
   // 等双方都静止（不再有 pending 答题）再比
   await waitStable(p1,p2);
   const f1=await p1.evaluate(()=>JSON.parse(JSON.stringify(ST)));

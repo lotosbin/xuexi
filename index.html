@@ -159,6 +159,9 @@
   .opt:hover{border-color:var(--accent); transform:translateX(3px)}
   .opt.right{background:#e9f3ec; border-color:var(--good); color:var(--good)}
   .opt.wrong{background:#fdeae6; border-color:var(--bad); color:var(--bad)}
+  .explain{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.7}
+  .explain.ok{background:#e9f3ec;color:#255c39;border:1px solid #bcd8c5}
+  .explain.no{background:#fdeae6;color:#8c2d22;border:1px solid #ecc2bb}
   .qbar{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:10px}
   .result-big{font-size:44px; font-weight:800; text-align:center; margin:16px 0}
 
@@ -543,13 +546,64 @@ function famOf(id){ return FAMS.find(f=>f.id===id); }
 /* ==================== 状态 ==================== */
 const KEY=['alma','ciyuan','course','v1'].join('_');
 let S = load();
+const DAY=86400000;
+const today=()=>new Date().toISOString().slice(0,10);
 function load(){
-  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d) return d; }catch(e){}
-  return {grade:8, xp:0, wrong:[], known:{}, famSeen:{}};
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(d){ d.stats=d.stats||{}; d.wrong=d.wrong||[]; d.known=d.known||{}; d.famSeen=d.famSeen||{}; return d; }
+  }catch(e){}
+  return {grade:8, xp:0, wrong:[], known:{}, famSeen:{}, stats:{}};
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 function resetAll(){
-  if(confirm('确定清空所有学习进度和错题本吗？')){ S={grade:S.grade,xp:0,wrong:[],known:{},famSeen:{}}; save(); refresh(); }
+  if(confirm('确定清空所有学习进度和错题本吗？')){ S={grade:S.grade,xp:0,wrong:[],known:{},famSeen:{},stats:{}}; save(); refresh(); }
+}
+
+/* ---- 学习记录（间隔复习 / 自适应 / 错题重练 的核心）----
+   每个词: {s:连续答对次数, lvl:熟练度0-5, due:下次复习时间戳, last:上次练习日期, err:累计答错次数}
+   答对: lvl+1, 间隔 1/2/4/7/15/30 天；答错: lvl 归 0, due=现在(立刻重练)
+*/
+function stat(w){
+  if(!S.stats[w]) S.stats[w]={s:0,lvl:0,due:0,last:'',err:0};
+  return S.stats[w];
+}
+const GAPS=[0,1,2,4,7,15,30]; // lvl → 间隔天数
+function recordAnswer(w, ok){
+  const t=stat(w);
+  if(ok){
+    t.s++; t.lvl=Math.min(6,t.lvl+1);
+    t.due=Date.now()+GAPS[t.lvl]*DAY;
+    S.known[w]=1;
+  }else{
+    t.s=0; t.lvl=0; t.err++;
+    t.due=Date.now();  // 立刻重练，不再排到以后
+    delete S.known[w];
+  }
+  t.last=today();
+  save();
+}
+function dueWords(){
+  const now=Date.now();
+  return pool().filter(x=>{
+    const t=S.stats[x.item[0]];
+    return t && t.due && t.due<=now;
+  });
+}
+function weakWords(n){
+  // 薄弱优先：答错多、熟练度低；已到期的加权最高
+  const now=Date.now();
+  return pool().slice().sort((a,b)=>{
+    const sa=stat(a.item[0]), sb=stat(b.item[0]);
+    const wa=sa.err*10+(6-sa.lvl)*4+(sa.due&&sa.due<=now?20:0);
+    const wb=sb.err*10+(6-sb.lvl)*4+(sb.due&&sb.due<=now?20:0);
+    return wb-wa;
+  }).slice(0,n);
+}
+function explain(fam,item){
+  const parts=partsOf(fam,item);
+  return item[0]+' = '+parts.map(p=>p.s).join(' + ')+' → '+item[1]+
+    '（家族 '+fam.disp+'：'+fam.mean+'）';
 }
 function addXP(n){
   S.xp += n;
@@ -582,7 +636,7 @@ function showView(v){
   if(v==='radial') renderRadial();
   if(v==='build') nextBuild();
   if(v==='flash') initFlash();
-  if(v==='quiz') startQuiz(false);
+  if(v==='quiz') startQuiz('adaptive');
   if(v==='wrong') renderWrong();
   if(v==='books') renderBooks();
 }
@@ -610,6 +664,20 @@ function renderHome(){
   document.getElementById('stDone').textContent=knownCount();
   document.getElementById('stWrong').textContent=S.wrong.length;
   document.getElementById('heroTitle').textContent=`${S.grade} 年级 · 词根词缀互动课`;
+  let band=document.getElementById('learnBand');
+  if(!band){
+    band=document.createElement('div'); band.id='learnBand'; band.className='card';
+    band.style.cssText='padding:12px 16px;margin-bottom:14px;background:#fff8e4;border-color:#e8c98a';
+    document.getElementById('famgrid').before(band);
+  }
+  const due=dueWords().length;
+  band.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <b style="font-size:14px">🧠 今日学习</b>
+    <span class="pill">到期待复习 ${due} 词</span>
+    <span class="pill">薄弱词 ${weakWords(5).length} 个</span>
+    <button class="btn" style="padding:6px 12px;font-size:12px" onclick="startQuiz('due')">开始复习</button>
+    <button class="btn ghost" style="padding:6px 12px;font-size:12px" onclick="startQuiz('wrong')">错题重练</button>
+  </div><div class="sub" style="margin-top:6px">答对按 1→2→4→7→15→30 天间隔安排复习；答错立刻回到待练队列。</div>`;
   const g=document.getElementById('famgrid'); g.innerHTML='';
   fams.forEach(f=>{
     const total=f.list.filter(it=>it[2]<=S.grade).length;
@@ -793,11 +861,12 @@ function checkBuild(){
   if(got===want){
     feed.textContent=`✅ 对了！${bTarget.item[0]} = ${partsOf(bTarget.fam,bTarget.item).map(p=>p.s).join(' + ')}`;
     feed.className='feedback ok';
-    S.known[bTarget.item[0]]=1; addXP(10); save();
+    recordAnswer(bTarget.item[0], true); addXP(10);
     setTimeout(nextBuild, 1400);
   }else{
     feed.textContent=`❌ 还差一点点，点卡槽可以把零件拿回来`;
     feed.className='feedback no shake';
+    recordAnswer(bTarget.item[0], false);
     addWrong(bTarget.fam, bTarget.item);
     setTimeout(()=>feed.classList.remove('shake'),400);
   }
@@ -835,28 +904,37 @@ function showCard(){
 function markCard(ok){
   if(fcIdx>=fcDeck.length){ initFlash(); return; }
   const {fam,item}=fcDeck[fcIdx];
-  if(ok){ S.known[item[0]]=1; addXP(3); }
-  else { addWrong(fam,item); }
+  recordAnswer(item[0], ok);
+  if(ok){ addXP(3); } else { addWrong(fam,item); }
   fcIdx++;
   showCard();
 }
 
 /* ==================== QUIZ ==================== */
 let qList=[], qIdx=0, qRight=0, qLock=false;
-function startQuiz(onlyWrong){
+function startQuiz(mode){
   let src;
-  if(onlyWrong){
+  if(mode==='wrong'){
     src=S.wrong.map(w=>{
-      const f=famOf(w.fam); const it=f.list.find(x=>x[0]===w.w);
+      const f=famOf(w.fam); const it=f&&f.list.find(x=>x[0]===w.w);
       return it?{fam:f,item:it}:null;
     }).filter(Boolean);
     if(!src.length){ alert('错题本是空的，先去做几道题吧'); return; }
+  }else if(mode==='due'){
+    src=dueWords();
+    if(!src.length){ alert('今天没有到期要复习的词。可以去「小测验」练新词。'); return; }
+  }else if(mode==='adaptive'){
+    src=weakWords(8);
   }else{
     src=pool();
   }
   src=src.slice().sort(()=>Math.random()-.5).slice(0,8);
   qList=src.map(mkQuestion);
   qIdx=0; qRight=0;
+  // 不调用 showView（它会再次触发 startQuiz 造成递归）；直接切换视图显示
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-quiz').classList.add('on');
+  curView='quiz';
   showQuestion();
 }
 function mkQuestion({fam,item}){
@@ -886,18 +964,26 @@ function showQuestion(){
   const box=document.getElementById('quizBox');
   qLock=false;
   box.innerHTML=`<div class="qq"><span class="pill">${Q.kind}</span> ${Q.q}</div>
-    <div class="opts">${Q.opts.map(o=>`<button class="opt ${Q.en?'en':''}">${o}</button>`).join('')}</div>`;
+    <div class="opts">${Q.opts.map(o=>`<button class="opt ${Q.en?'en':''}">${o}</button>`).join('')}</div>
+    <div id="qExplain" class="explain" style="display:none"></div>`;
   box.querySelectorAll('.opt').forEach(b=>{
     b.onclick=()=>{
       if(qLock) return; qLock=true;
       const ok=b.textContent===Q.ans;
-      if(ok){ b.classList.add('right'); qRight++; addXP(8); S.known[Q.item[0]]=1; save(); }
+      recordAnswer(Q.item[0], ok);
+      const ex=document.getElementById('qExplain');
+      ex.style.display='block';
+      ex.className='explain '+(ok?'ok':'no');
+      ex.innerHTML=(ok?'✅ 答对了。':'❌ 答错了，正确答案是 '+Q.ans+'。<br>')+
+        '<b>为什么：</b>'+explain(Q.fam,Q.item)+
+        '<br><span class="sub">这个词下次复习：'+new Date(stat(Q.item[0]).due).toLocaleDateString('zh-CN')+'</span>';
+      if(ok){ b.classList.add('right'); qRight++; addXP(8); }
       else{
         b.classList.add('wrong');
         box.querySelectorAll('.opt').forEach(x=>{ if(x.textContent===Q.ans) x.classList.add('right'); });
         addWrong(Q.fam, Q.item);
       }
-      setTimeout(()=>{ qIdx++; qIdx<qList.length?showQuestion():showResult(); }, 900);
+      setTimeout(()=>{ qIdx++; qIdx<qList.length?showQuestion():showResult(); }, 2200);
     };
   });
 }
@@ -908,7 +994,8 @@ function showResult(){
     <div class="result-big">${emoji} ${pct} 分</div>
     <div class="sub" style="text-align:center">${qList.length} 题答对 ${qRight} 题${pct<100?'，错的已经收进错题本':''}</div>
     <div style="text-align:center; margin-top:14px; display:flex; gap:8px; justify-content:center">
-      <button class="btn" onclick="startQuiz(false)">再来一轮</button>
+      <button class="btn" onclick="startQuiz('adaptive')">专攻薄弱词</button>
+      <button class="btn ghost" onclick="startQuiz('wrong')">错题重练</button>
       <button class="btn ghost" onclick="showView('wrong')">看错题本</button>
     </div>`;
   document.getElementById('qProg').textContent='完成';
@@ -964,7 +1051,7 @@ function speakWrong(i){
 }
 function masterWrong(i){
   const x=S.wrong.splice(i,1)[0];
-  if(x){ S.known[x.w]=1; addXP(5); }
+  if(x){ recordAnswer(x.w, true); addXP(5); }
   save(); renderWrong(); renderHome();
 }
 

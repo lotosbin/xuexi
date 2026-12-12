@@ -220,15 +220,17 @@ function mkQuestion(){
 /* ==================== 战斗状态 ==================== */
 function newPlayer(){return {hp:100,shield:0,combo:0,streak:0,right:0,wrong:0};}
 let ST={
-  phase:'waiting', q:null, ans:{A:null,B:null},
-  A:newPlayer(), B:newPlayer(), log:'等待对手加入…', winner:null, round:0
+  phase:'waiting', qA:null, qB:null, ans:{A:null,B:null},
+  A:newPlayer(), B:newPlayer(), log:'等待对手加入…', winner:null, round:0, cd:0
 };
+let qSeq=0;
+function mkQ(){ const q=mkQuestion(); q.id=++qSeq; return q; }
 let me='A';           // 我是 A（房主）还是 B（挑战者）
 let locked=false, started=false;
 
-function resolve(side, idx){
-  if(ST.phase!=='playing'||ST.ans[side]!==null) return;
-  const ok = idx===ST.q.ans;
+function resolve(side, idx, q){
+  if(ST.phase!=='playing'||!q) return;
+  const ok = idx===q.ans;
   const p=ST[side], foe=ST[side==='A'?'B':'A'];
   const who=side==='A'?'玩家 1':'玩家 2';
   const who2=side==='A'?'玩家 2':'玩家 1';
@@ -274,31 +276,47 @@ function resolve(side, idx){
   }
 }
 
-function nextRound(){
-  ST.q=mkQuestion(); ST.ans={A:null,B:null}; ST.round++;
-  ST.A.fx=ST.B.fx=null;
+// 为某一方单独换新题（答完立即换，不等对手）
+function nextFor(side){
+  if(ST.phase!=='playing') return;
+  // 只换自己这一方的题和答题状态，对手完全不受影响
+  if(side==='A'){ ST.qA=mkQ(); } else { ST.qB=mkQ(); }
+  ST.ans[side]=null;
+  ST[side].fx=null;
   broadcast(); render();
 }
-function onAnswer(idx){
-  if(me!=='A'){ send({t:'ans',idx}); return; }
-  if(locked) return;
-  resolve('A',idx); broadcast(); render();
-  if(ST.phase==='playing'){
-    const other=ST.ans.B;
-    locked=true;
-    const wait=setInterval(()=>{
-      if(ST.ans.B!==null||ST.phase!=='playing'){
-        clearInterval(wait); locked=false;
-        if(ST.phase==='playing') setTimeout(nextRound,1100);
-      }
-    },150);
-    setTimeout(()=>{clearInterval(wait);locked=false; if(ST.phase==='playing') nextRound();},15000);
-  }
+function startGame(){
+  ST.phase='playing'; ST.cd=0;
+  ST.qA=mkQ(); ST.qB=mkQ();
+  ST.ans={A:null,B:null}; ST.round=1;
+  ST.log='开战！各自答题，答完立即结算';
+  broadcast(); render();
 }
-function onRemoteAnswer(idx){
-  if(me!=='A') return;
-  resolve('B',idx); broadcast(); render();
-  if(ST.phase==='playing'&&ST.ans.A!==null) setTimeout(nextRound,1100);
+let cdTimer=null;
+function startCountdown(){
+  if(cdTimer) clearInterval(cdTimer);
+  ST.phase='countdown'; ST.cd=3; ST.log='双方就位，3 秒后开战';
+  broadcast(); render();
+  cdTimer=setInterval(()=>{
+    if(ST.phase!=='countdown'){ clearInterval(cdTimer); cdTimer=null; return; }
+    ST.cd--;
+    if(ST.cd<=0){ clearInterval(cdTimer); cdTimer=null; startGame(); }
+    else { broadcast(); render(); }
+  },1000);
+}
+function onAnswer(idx){
+  if(ST.phase!=='playing') return;
+  const q = me==='A' ? ST.qA : ST.qB;
+  if(!q || ST.ans[me]!==null) return;
+  if(me!=='A'){ send({t:'ans',idx,qid:q.id}); ST.ans.B='pending'; render(); return; }
+  resolve('A',idx,ST.qA); broadcast(); render();
+  if(ST.phase==='playing') setTimeout(()=>nextFor('A'),900);
+}
+function onRemoteAnswer(idx, qid){
+  if(me!=='A'||ST.phase!=='playing') return;
+  if(!ST.qB || ST.qB.id!==qid) return;   // 题目已换，丢弃过期答案
+  resolve('B',idx,ST.qB); broadcast(); render();
+  if(ST.phase==='playing') setTimeout(()=>nextFor('B'),900);
 }
 
 /* ==================== 渲染 ==================== */
@@ -337,6 +355,14 @@ function render(){
     document.getElementById('qB').innerHTML=wt;
     return;
   }
+  if(ST.phase==='countdown'){
+    document.getElementById('logbar').textContent='双方就位，'+ST.cd+' 秒后开战';
+    const cd='<div class="over" style="padding:30px 10px"><div style="font-size:64px;font-weight:900;line-height:1">'+
+      ST.cd+'</div><div class="sub" style="margin-top:8px">准备答题，先答先结算，不用等对手</div></div>';
+    document.getElementById('qA').innerHTML=cd;
+    document.getElementById('qB').innerHTML=cd;
+    return;
+  }
   if(ST.phase==='ended'){
     const html='<div class="over"><div style="font-size:36px">'+(ST.winner===me?'🏆':ST.winner==='平局'?'🤝':'💀')+'</div>'+
       '<div class="bigres">'+(ST.winner==='平局'?'平局':ST.winner===me?'你赢了！':'你输了')+'</div>'+
@@ -344,26 +370,24 @@ function render(){
     document.getElementById('qA').innerHTML=html; document.getElementById('qB').innerHTML=html;
     return;
   }
-  if(!ST.q){return;}
   ['A','B'].forEach(side=>{
     const box=document.getElementById('q'+side);
     const isMe=side===me;
-    const a=ST.ans[side];
-    if(a!==null){
-      box.innerHTML='<div class="qkind">'+ST.q.kind+'</div><div class="qtext">'+ST.q.text+'</div>'+
-        '<div style="margin-top:10px;font-weight:800;color:'+(a==='right'?'#2f7d4f':'#c0392b')+'">'+
-        (a==='right'?'✅ 答对了，等待对手…':'❌ 答错了，等待对手…')+'</div>';
-      return;
+    const q=side==='A'?ST.qA:ST.qB;
+    if(!q){ box.innerHTML='<div class="wait">—</div>'; return; }
+    if(isMe){
+      const a=ST.ans[side];
+      if(a==='pending'){ box.innerHTML='<div class="qkind">'+q.kind+'</div><div class="qtext">'+q.text+'</div><div class="wait">提交中…</div>'; return; }
+      box.innerHTML='<div class="qkind">'+q.kind+' · 我的题</div>'+
+        '<div class="qtext'+(q.en?' en':'')+'">'+q.text+'</div>'+
+        '<div class="opts">'+q.opts.map((o,i)=>'<button class="opt '+(q.en?'en':'')+'" data-i="'+i+'">'+o+'</button>').join('')+'</div>';
+      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>onAnswer(+b.dataset.i));
+    }else{
+      const a=ST.ans[side];
+      box.innerHTML='<div class="qkind">对手</div>'+
+        '<div class="wait" style="padding:28px 10px">'+(a===null?'对手正在作答…':(a==='right'?'✅ 刚答对一题':a==='wrong'?'❌ 刚答错一题':'提交中…'))+'</div>'+
+        '<div class="tally">答对 '+ST[side].right+' · 答错 '+ST[side].wrong+'</div>';
     }
-    if(!isMe){
-      box.innerHTML='<div class="qkind">'+ST.q.kind+'</div><div class="qtext">'+ST.q.text+'</div>'+
-        '<div class="wait">对手正在作答…</div>';
-      return;
-    }
-    box.innerHTML='<div class="qkind">'+ST.q.kind+' · 第 '+ST.round+' 回合</div>'+
-      '<div class="qtext'+(ST.q.en?' en':'')+'">'+ST.q.text+'</div>'+
-      '<div class="opts">'+ST.q.opts.map((o,i)=>'<button class="opt '+(ST.q.en?'en':'')+'" data-i="'+i+'">'+o+'</button>').join('')+'</div>';
-    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>onAnswer(+b.dataset.i));
   });
 }
 
@@ -381,11 +405,10 @@ function wireMQ(){
     if(!d || d.from===myId) return;
     if(me==='A'){
       if(d.t==='join'){
-        started=true; ST.phase='playing'; ST.log='对手已加入，开始！';
-        setStatus('A','玩家 2 已加入，开战！','ok');
-        nextRound();
+        setStatus('A','玩家 2 已加入！','ok');
+        startCountdown();
       }
-      if(d.t==='ans') onRemoteAnswer(d.idx);
+      if(d.t==='ans') onRemoteAnswer(d.idx,d.qid);
     }else{
       if(d.t==='state'){ started=true; ST=d.s; render(); }
     }
@@ -462,7 +485,7 @@ async function copyRoom(btn){
 document.getElementById('btnCopy').onclick=e=>copyRoom(e.currentTarget);
 document.getElementById('btnCopy2').onclick=e=>copyRoom(e.currentTarget);
 document.getElementById('btnRestart').onclick=()=>{
-  if(me==='A'&&mq){ST={phase:'playing',q:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'新一局开始！',winner:null,round:0};nextRound();}
+  if(me==='A'&&mq){ST={phase:'waiting',qA:null,qB:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:0,cd:0};startCountdown();}
 };
 document.getElementById('btnLeave').onclick=()=>location.reload();
 render();
