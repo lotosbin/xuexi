@@ -459,7 +459,8 @@ function connectRoom(code, role, afterOpen){
     clients.push(rec);
     c.on('connect',()=>{
       rec.ready=true; openedCount++;
-      setStatus(role,'已连接（'+openedCount+'/'+BROKERS.length+' 条线路）');
+      // 只在还没进入房间前显示线路状态；进场后不覆盖等待提示
+      if(!started) setStatus(role,'已连接（'+openedCount+'/'+BROKERS.length+' 条线路）');
       c.subscribe(topic,{qos:0},()=>{ if(openedCount>=1 && idx===0) afterOpen(); });
     });
     c.on('error',()=>{ rec.ready=false; });
