@@ -156,7 +156,9 @@
     <div class="roombar" id="roomBar" style="display:none">
       <span>房间号 <b class="en" id="arenaRoom"></b></span>
       <button class="btn ghost" id="btnCopy2" style="padding:5px 12px;font-size:12px">复制房间号</button>
-      <span class="sub" style="margin-left:auto">发给对方，在另一台设备输入同一个号</span>
+      <span class="pill" id="arenaNet">连接中…</span>
+      <span class="pill" id="arenaPeer">对方：未发现</span>
+      <span class="sub" style="margin-left:auto">发给对方，在另一台设备输入同一号</span>
     </div>
     <div class="card battle" id="battleArea">
       <div class="hero a" id="heroA">
@@ -352,8 +354,16 @@ function render(){
   document.getElementById('side'+(me==='A'?'B':'A')).classList.remove('me');
 
   if(ST.phase==='waiting'){
-    document.getElementById('logbar').textContent='⏳ 等待玩家 2 加入…';
-    const wt='<div class="wait" style="padding:34px 10px">⏳ 等待对手加入房间<br><span class="sub">把房间号发给对方，对方输入后自动开局</span></div>';
+    const secs = wallSecs();
+    document.getElementById('logbar').textContent='⏳ 等待对手加入… 已等待 '+secs+' 秒';
+    const who = me==='A' ? '等对方进入这个房间' : '等房主开局';
+    const tip = me==='A'
+      ? '把房间号发给对方，对方输入后自动开局'
+      : '若超过 15 秒没反应，请确认对方仍在同一房间，并让双方都刷新页面到最新版';
+    const netTxt = document.getElementById('arenaNet').textContent;
+    const wt='<div class="wait" style="padding:30px 10px">⏳ '+who+'<br><span class="sub">'+tip+
+      '</span><br><span class="sub" style="margin-top:8px;display:inline-block">网络：'+netTxt+
+      ' · 已等待 '+secs+' 秒</span></div>';
     document.getElementById('qA').innerHTML=wt;
     document.getElementById('qB').innerHTML=wt;
     return;
@@ -401,24 +411,40 @@ function setStatus(which,msg,cls){
 }
 function randCode(){return 'X'+Math.random().toString(36).slice(2,7).toUpperCase();}
 let myId=Math.random().toString(36).slice(2,10), topic=null;
+let roomEnterAt=0;
+function wallSecs(){ return roomEnterAt ? Math.max(0, Math.round((Date.now()-roomEnterAt)/1000)) : 0; }
 
-/* ---- 多中继并行：同时在所有 broker 上订阅+广播，双方必定相遇 ---- */
-let clients=[];          // [{c, ready}]
+/* ---- 串行连接：优先同一线路，两端更容易落在同一个 broker ---- */
+let clients=[];          // 当前活跃连接 [{c, ready}]
 let seenMid=new Set();
 let msgSeq=0;
-let joinTimer=null, hostTimer=null;
+let joinTimer=null, hostTimer=null, peerSeen=false;
 const BROKERS=[
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://broker.emqx.io:8084/mqtt'
+  {name:'EMQX',   url:'wss://broker.emqx.io:8084/mqtt'},
+  {name:'HiveMQ', url:'wss://broker.hivemq.com:8884/mqtt'}
 ];
+
+function netBadge(txt, warn){
+  const el=document.getElementById('arenaNet');
+  if(el){ el.textContent=txt; el.style.background = warn?'#fdeae6':'#e9f3ec'; el.style.color = warn?'#b3392c':'#2f7d4f'; }
+}
+function peerBadge(ok){
+  const el=document.getElementById('arenaPeer');
+  if(!el) return;
+  peerSeen = peerSeen || ok;
+  el.textContent = peerSeen ? '对方：已连接 ✓' : '对方：未发现';
+  el.style.background = peerSeen?'#e9f3ec':'#f2ecdc';
+  el.style.color = peerSeen?'#2f7d4f':'#8a8168';
+}
 
 function handlePayload(raw){
   let d; try{ d=JSON.parse(raw.toString()); }catch(e){ return; }
   if(!d || d.from===myId) return;
   if(d.mid){ if(seenMid.has(d.mid)) return; seenMid.add(d.mid); }
+  peerBadge(true);
   if(me==='A'){
     if(d.t==='join'){
-      if(ST.phase!=='waiting') return;      // 防止重复 join 重开倒计时
+      if(ST.phase!=='waiting') return;      // 防重复 join 重开倒计时
       setStatus('A','玩家 2 已加入！','ok');
       startCountdown();
     }
@@ -442,35 +468,108 @@ function broadcast(){ if(me==='A') send({t:'state', s:JSON.parse(JSON.stringify(
 
 function connectRoom(code, role, afterOpen){
   if(typeof mqtt==='undefined'){ setStatus(role,'联机组件没加载，刷新重试','err'); return; }
+
   topic='ciyuan-battle/'+code;
   clients.forEach(x=>{ try{x.c.end(true)}catch(e){} });
-  clients=[]; seenMid.clear(); msgSeq=0;
-  setStatus(role,'正在连接服务器…');
-  let openedCount=0;
-  BROKERS.forEach((url,idx)=>{
+  clients=[]; seenMid.clear(); msgSeq=0; peerSeen=false;
+  netBadge('连接中…');
+  peerBadge(false);
+
+  let opened=false;
+
+  // 兜底：6 秒内没发现对方，就再补连一条其他线路并行（两端各自落不同节点时也能相遇）
+  const peerWatch = setInterval(()=>{
+    if(peerSeen){ clearInterval(peerWatch); return; }
+    if(!opened) return;
+    const used = clients.map(x=>x.name);
+    const next = BROKERS.find(b=>!used.includes(b.name));
+    if(!next){ clearInterval(peerWatch); return; }
+    clearInterval(peerWatch);
+    attachExtra(next);
+  }, 4000);
+
+  function attachExtra(b){
     let c;
     try{
-      c=mqtt.connect(url,{
-        clientId:'cy_'+myId+'_'+idx+'_'+Math.random().toString(16).slice(2,6),
-        clean:true, reconnectPeriod:1500, connectTimeout:5000, keepalive:30
+      c = mqtt.connect(b.url, {
+        clientId:'cy_'+myId+'_x_'+Math.random().toString(16).slice(2,6),
+        clean:true, reconnectPeriod:1500, connectTimeout:6000, keepalive:30
       });
     }catch(e){ return; }
-    const rec={c,ready:false};
+    const rec={c, ready:false, name:b.name};
     clients.push(rec);
     c.on('connect',()=>{
-      rec.ready=true; openedCount++;
-      // 只在还没进入房间前显示线路状态；进场后不覆盖等待提示
-      if(!started) setStatus(role,'已连接（'+openedCount+'/'+BROKERS.length+' 条线路）');
-      c.subscribe(topic,{qos:0},()=>{ if(openedCount>=1 && idx===0) afterOpen(); });
+      rec.ready=true;
+      c.subscribe(topic,{qos:0},()=>{
+        netBadge('已连接 '+clients.filter(x=>x.ready).map(x=>x.name).join('+'));
+      });
     });
-    c.on('error',()=>{ rec.ready=false; });
     c.on('message',(t,payload)=>handlePayload(payload));
-    c.on('close',()=>{ rec.ready=false; if(started&&ST.phase!=='ended') setStatus(me,'有线路断开，正在重连…','err'); });
-  });
-  // 兜底：9 秒一条都没连上才报错（报错不拦截，后台仍会自动重连）
-  setTimeout(()=>{
-    if(!clients.some(x=>x.ready)) setStatus(role,'服务器连不上，请检查网络后刷新','err');
-  },9000);
+    c.on('error',()=>{ rec.ready=false; });
+    c.on('close',()=>{ rec.ready=false; });
+  }
+
+  function tryBroker(i){
+    if(i>=BROKERS.length){
+      netBadge('连不上', true);
+      setStatus(role,'服务器连不上，请检查网络后刷新','err');
+      return;
+    }
+    const b=BROKERS[i];
+    netBadge('连接 '+b.name+'…');
+    setStatus(role,'正在连接 '+b.name+' 线路…');
+
+    let c;
+    try{
+      c = mqtt.connect(b.url, {
+        clientId:'cy_'+myId+'_'+i+'_'+Math.random().toString(16).slice(2,6),
+        clean:true, reconnectPeriod:1500, connectTimeout:6000, keepalive:30
+      });
+    }catch(e){ tryBroker(i+1); return; }
+
+    const rec={c, ready:false, name:b.name};
+    clients=[rec];
+    let settled=false;
+
+    // 7 秒还没连上就换下一条
+    const giveUp=setTimeout(()=>{
+      if(settled) return;
+      settled=true;
+      try{ c.end(true); }catch(e){}
+      clients=[];
+      tryBroker(i+1);
+    },7000);
+
+    c.on('connect',()=>{
+      if(settled) return;
+      settled=true; clearTimeout(giveUp);
+      rec.ready=true;
+      netBadge('已连接 '+b.name);
+      setStatus(role,'已连接 '+b.name+' 线路');
+      c.subscribe(topic,{qos:0},()=>{
+        if(opened) return;
+        opened=true;
+        afterOpen();
+      });
+    });
+
+    c.on('message',(t,payload)=>handlePayload(payload));
+
+    c.on('error',()=>{
+      rec.ready=false;
+      if(!settled) return;      // 交给 giveUp 处理
+    });
+
+    c.on('close',()=>{
+      rec.ready=false;
+      if(opened && started && ST.phase!=='ended'){
+        netBadge('断线重连中', true);
+        setStatus(me,'连接断开，正在重连…','err');
+      }
+    });
+  }
+
+  tryBroker(0);
 }
 
 document.getElementById('btnCreate').onclick=()=>{
@@ -482,13 +581,15 @@ document.getElementById('btnCreate').onclick=()=>{
     document.getElementById('roomCode').textContent=code;
     showRoomBar(code);
     started=true; ST.phase='waiting'; ST.log='等待对手加入…';
+    roomEnterAt=Date.now();
     setStatus('A','房间已创建，已进入房间','ok');
     render();
+    send({t:'host'});                      // 进场立刻广播一次，不等 2 秒
     if(hostTimer) clearInterval(hostTimer);
     hostTimer=setInterval(()=>{
       if(ST.phase==='waiting') send({t:'host'});
-      else clearInterval(hostTimer);
-    },2000);
+      else { clearInterval(hostTimer); hostTimer=null; }
+    },1500);
   });
 };
 
@@ -499,11 +600,12 @@ document.getElementById('btnJoin').onclick=()=>{
   connectRoom(code,'B',()=>{
     showRoomBar(code);
     started=true; ST.phase='waiting'; ST.log='等待房主开局…';
+    roomEnterAt=Date.now();
     render();
     const tryJoin=()=>{ if(ST.phase==='waiting') send({t:'join'}); };
     tryJoin();
     if(joinTimer) clearInterval(joinTimer);
-    joinTimer=setInterval(tryJoin,2500);
+    joinTimer=setInterval(tryJoin,1500);
     setStatus('B','已加入房间 '+code+'，等待房主开局…','ok');
   });
 };
@@ -525,6 +627,7 @@ document.getElementById('btnRestart').onclick=()=>{
   if(me==='A'&&clients.length){ST={phase:'waiting',qA:null,qB:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:0,cd:0};startCountdown();}
 };
 document.getElementById('btnLeave').onclick=()=>location.reload();
+setInterval(()=>{ if(started && ST.phase==='waiting') render(); }, 1000);
 render();
 </script>
 </body>
