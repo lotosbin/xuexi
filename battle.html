@@ -414,8 +414,8 @@ let myId=Math.random().toString(36).slice(2,10), topic=null;
 let roomEnterAt=0;
 function wallSecs(){ return roomEnterAt ? Math.max(0, Math.round((Date.now()-roomEnterAt)/1000)) : 0; }
 
-/* ---- 串行连接：优先同一线路，两端更容易落在同一个 broker ---- */
-let clients=[];          // 当前活跃连接 [{c, ready}]
+/* ---- 双线路并行：进场立即同时连两条 broker，两端必定相遇 ---- */
+let clients=[];          // 活跃连接 [{c, ready, name}]
 let seenMid=new Set();
 let msgSeq=0;
 let joinTimer=null, hostTimer=null, peerSeen=false;
@@ -435,6 +435,11 @@ function peerBadge(ok){
   el.textContent = peerSeen ? '对方：已连接 ✓' : '对方：未发现';
   el.style.background = peerSeen?'#e9f3ec':'#f2ecdc';
   el.style.color = peerSeen?'#2f7d4f':'#8a8168';
+}
+function refreshNet(){
+  const names=clients.filter(x=>x.ready).map(x=>x.name);
+  if(!names.length){ netBadge('连接中…'); return; }
+  netBadge('已连接 '+names.join('+'));
 }
 
 function handlePayload(raw){
@@ -474,102 +479,49 @@ function connectRoom(code, role, afterOpen){
   clients=[]; seenMid.clear(); msgSeq=0; peerSeen=false;
   netBadge('连接中…');
   peerBadge(false);
+  setStatus(role,'正在连接服务器…');
 
   let opened=false;
 
-  // 兜底：6 秒内没发现对方，就再补连一条其他线路并行（两端各自落不同节点时也能相遇）
-  const peerWatch = setInterval(()=>{
-    if(peerSeen){ clearInterval(peerWatch); return; }
-    if(!opened) return;
-    const used = clients.map(x=>x.name);
-    const next = BROKERS.find(b=>!used.includes(b.name));
-    if(!next){ clearInterval(peerWatch); return; }
-    clearInterval(peerWatch);
-    attachExtra(next);
-  }, 4000);
-
-  function attachExtra(b){
+  BROKERS.forEach((b,idx)=>{
     let c;
     try{
       c = mqtt.connect(b.url, {
-        clientId:'cy_'+myId+'_x_'+Math.random().toString(16).slice(2,6),
+        clientId:'cy_'+myId+'_'+idx+'_'+Math.random().toString(16).slice(2,6),
         clean:true, reconnectPeriod:1500, connectTimeout:6000, keepalive:30
       });
     }catch(e){ return; }
+
     const rec={c, ready:false, name:b.name};
     clients.push(rec);
-    c.on('connect',()=>{
-      rec.ready=true;
-      c.subscribe(topic,{qos:0},()=>{
-        netBadge('已连接 '+clients.filter(x=>x.ready).map(x=>x.name).join('+'));
-      });
-    });
-    c.on('message',(t,payload)=>handlePayload(payload));
-    c.on('error',()=>{ rec.ready=false; });
-    c.on('close',()=>{ rec.ready=false; });
-  }
-
-  function tryBroker(i){
-    if(i>=BROKERS.length){
-      netBadge('连不上', true);
-      setStatus(role,'服务器连不上，请检查网络后刷新','err');
-      return;
-    }
-    const b=BROKERS[i];
-    netBadge('连接 '+b.name+'…');
-    setStatus(role,'正在连接 '+b.name+' 线路…');
-
-    let c;
-    try{
-      c = mqtt.connect(b.url, {
-        clientId:'cy_'+myId+'_'+i+'_'+Math.random().toString(16).slice(2,6),
-        clean:true, reconnectPeriod:1500, connectTimeout:6000, keepalive:30
-      });
-    }catch(e){ tryBroker(i+1); return; }
-
-    const rec={c, ready:false, name:b.name};
-    clients=[rec];
-    let settled=false;
-
-    // 7 秒还没连上就换下一条
-    const giveUp=setTimeout(()=>{
-      if(settled) return;
-      settled=true;
-      try{ c.end(true); }catch(e){}
-      clients=[];
-      tryBroker(i+1);
-    },7000);
 
     c.on('connect',()=>{
-      if(settled) return;
-      settled=true; clearTimeout(giveUp);
       rec.ready=true;
-      netBadge('已连接 '+b.name);
-      setStatus(role,'已连接 '+b.name+' 线路');
+      refreshNet();
       c.subscribe(topic,{qos:0},()=>{
         if(opened) return;
         opened=true;
-        afterOpen();
+        afterOpen();                       // 任一条通即进场，不等第二条
       });
     });
 
     c.on('message',(t,payload)=>handlePayload(payload));
 
-    c.on('error',()=>{
-      rec.ready=false;
-      if(!settled) return;      // 交给 giveUp 处理
-    });
+    c.on('error',()=>{ rec.ready=false; refreshNet(); });
 
     c.on('close',()=>{
-      rec.ready=false;
+      rec.ready=false; refreshNet();
       if(opened && started && ST.phase!=='ended'){
         netBadge('断线重连中', true);
         setStatus(me,'连接断开，正在重连…','err');
       }
     });
-  }
+  });
 
-  tryBroker(0);
+  // 10 秒仍无任何线路可用才报错（之后 mqtt 会自动重连，不锁死）
+  setTimeout(()=>{
+    if(!opened) setStatus(role,'服务器连不上，请检查网络后刷新','err');
+  },10000);
 }
 
 document.getElementById('btnCreate').onclick=()=>{
