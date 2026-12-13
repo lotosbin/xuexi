@@ -136,6 +136,7 @@
           <button class="btn ghost" id="btnCopy" style="margin-top:8px">复制房间号</button>
         </div>
         <div class="status" id="statusA">填一个房间号（4-10 位字母或数字），或留空自动生成。</div>
+        <div class="sub" style="margin-top:8px">⚠️ 两台设备必须都刷新到<b>最新版本</b>（旧版页面和新版页面无法配对）。刷新后右下角会显示「已连接（2/2 条线路）」。</div>
       </div>
 
       <div class="card">
@@ -294,6 +295,8 @@ function startGame(){
 }
 let cdTimer=null;
 function startCountdown(){
+  if(hostTimer){ clearInterval(hostTimer); hostTimer=null; }
+  if(joinTimer){ clearInterval(joinTimer); joinTimer=null; }
   if(cdTimer) clearInterval(cdTimer);
   ST.phase='countdown'; ST.cd=3; ST.log='双方就位，3 秒后开战';
   broadcast(); render();
@@ -397,70 +400,76 @@ function setStatus(which,msg,cls){
   el.textContent=msg; el.className='status'+(cls?' '+cls:'');
 }
 function randCode(){return 'X'+Math.random().toString(36).slice(2,7).toUpperCase();}
-let mq=null, myId=Math.random().toString(36).slice(2,10), topic=null;
+let myId=Math.random().toString(36).slice(2,10), topic=null;
 
-function wireMQ(){
-  mq.on('message',(t,payload)=>{
-    let d; try{ d=JSON.parse(payload.toString()); }catch(e){ return; }
-    if(!d || d.from===myId) return;
-    if(me==='A'){
-      if(d.t==='join'){
-        setStatus('A','玩家 2 已加入！','ok');
-        startCountdown();
-      }
-      if(d.t==='ans') onRemoteAnswer(d.idx,d.qid);
-    }else{
-      if(d.t==='state'){ started=true; ST=d.s; render(); }
-    }
-  });
-  mq.on('error',e=>setStatus(me,'连接出错：'+e.message,'err'));
-  mq.on('close',()=>{ if(started&&ST.phase!=='ended'){setStatus(me,'连接断开，正在重连…','err');} });
-  mq.on('reconnect',()=>{ if(started) setStatus(me,'已重新连接','ok'); });
-}
-function send(msg){
-  if(mq&&topic){
-    try{ mq.publish(topic, JSON.stringify(Object.assign({from:myId},msg))); }catch(e){}
-  }
-}
-function broadcast(){ if(me==='A') send({t:'state',s:JSON.parse(JSON.stringify(ST))}); }
-
+/* ---- 多中继并行：同时在所有 broker 上订阅+广播，双方必定相遇 ---- */
+let clients=[];          // [{c, ready}]
+let seenMid=new Set();
+let msgSeq=0;
+let joinTimer=null, hostTimer=null;
 const BROKERS=[
   'wss://broker.hivemq.com:8884/mqtt',
   'wss://broker.emqx.io:8084/mqtt'
 ];
+
+function handlePayload(raw){
+  let d; try{ d=JSON.parse(raw.toString()); }catch(e){ return; }
+  if(!d || d.from===myId) return;
+  if(d.mid){ if(seenMid.has(d.mid)) return; seenMid.add(d.mid); }
+  if(me==='A'){
+    if(d.t==='join'){
+      if(ST.phase!=='waiting') return;      // 防止重复 join 重开倒计时
+      setStatus('A','玩家 2 已加入！','ok');
+      startCountdown();
+    }
+    if(d.t==='ans') onRemoteAnswer(d.idx,d.qid);
+  }else{
+    if(d.t==='host' && ST.phase==='waiting'){ send({t:'join'}); }
+    if(d.t==='state'){
+      started=true; ST=d.s;
+      if(joinTimer){ clearInterval(joinTimer); joinTimer=null; }
+      render();
+    }
+  }
+}
+
+function send(msg){
+  if(!topic || !clients.length) return;
+  const payload=JSON.stringify(Object.assign({from:myId, mid:myId+'-'+(++msgSeq)}, msg));
+  clients.forEach(x=>{ if(x.ready){ try{ x.c.publish(topic,payload); }catch(e){} } });
+}
+function broadcast(){ if(me==='A') send({t:'state', s:JSON.parse(JSON.stringify(ST))}); }
+
 function connectRoom(code, role, afterOpen){
   if(typeof mqtt==='undefined'){ setStatus(role,'联机组件没加载，刷新重试','err'); return; }
   topic='ciyuan-battle/'+code;
+  clients.forEach(x=>{ try{x.c.end(true)}catch(e){} });
+  clients=[]; seenMid.clear(); msgSeq=0;
   setStatus(role,'正在连接服务器…');
-  let idx=0, opened=false, switched=false;
-  function attempt(){
-    const url=BROKERS[idx];
-    setStatus(role,'正在连接服务器…'+(idx>0?'（备用线路）':''));
-    mq=mqtt.connect(url,{
-      clientId:'cy_'+myId+'_'+Math.random().toString(16).slice(2,6),
-      clean:true, reconnectPeriod:1500, connectTimeout:5000,
-      keepalive:30
-    });
-    mq.on('connect',()=>{
-      if(opened) return; opened=true;
-      mq.subscribe(topic,{qos:0},err=>{
-        if(err){ setStatus(role,'订阅失败：'+err.message,'err'); return; }
-        wireMQ(); afterOpen();
+  let openedCount=0;
+  BROKERS.forEach((url,idx)=>{
+    let c;
+    try{
+      c=mqtt.connect(url,{
+        clientId:'cy_'+myId+'_'+idx+'_'+Math.random().toString(16).slice(2,6),
+        clean:true, reconnectPeriod:1500, connectTimeout:5000, keepalive:30
       });
+    }catch(e){ return; }
+    const rec={c,ready:false};
+    clients.push(rec);
+    c.on('connect',()=>{
+      rec.ready=true; openedCount++;
+      setStatus(role,'已连接（'+openedCount+'/'+BROKERS.length+' 条线路）');
+      c.subscribe(topic,{qos:0},()=>{ if(openedCount>=1 && idx===0) afterOpen(); });
     });
-    mq.on('error',e=>{
-      if(opened) return;
-      if(!switched && idx<BROKERS.length-1){
-        switched=true;
-        try{mq.end(true)}catch(err){}
-        idx++;
-        attempt(); // 6 秒内连不上就切备用 broker
-      }else{
-        setStatus(role,'连不上服务器：'+e.message,'err');
-      }
-    });
-  }
-  attempt();
+    c.on('error',()=>{ rec.ready=false; });
+    c.on('message',(t,payload)=>handlePayload(payload));
+    c.on('close',()=>{ rec.ready=false; if(started&&ST.phase!=='ended') setStatus(me,'有线路断开，正在重连…','err'); });
+  });
+  // 兜底：9 秒一条都没连上才报错（报错不拦截，后台仍会自动重连）
+  setTimeout(()=>{
+    if(!clients.some(x=>x.ready)) setStatus(role,'服务器连不上，请检查网络后刷新','err');
+  },9000);
 }
 
 document.getElementById('btnCreate').onclick=()=>{
@@ -474,6 +483,11 @@ document.getElementById('btnCreate').onclick=()=>{
     started=true; ST.phase='waiting'; ST.log='等待对手加入…';
     setStatus('A','房间已创建，已进入房间','ok');
     render();
+    if(hostTimer) clearInterval(hostTimer);
+    hostTimer=setInterval(()=>{
+      if(ST.phase==='waiting') send({t:'host'});
+      else clearInterval(hostTimer);
+    },2000);
   });
 };
 
@@ -485,7 +499,10 @@ document.getElementById('btnJoin').onclick=()=>{
     showRoomBar(code);
     started=true; ST.phase='waiting'; ST.log='等待房主开局…';
     render();
-    send({t:'join'});
+    const tryJoin=()=>{ if(ST.phase==='waiting') send({t:'join'}); };
+    tryJoin();
+    if(joinTimer) clearInterval(joinTimer);
+    joinTimer=setInterval(tryJoin,2500);
     setStatus('B','已加入房间 '+code+'，等待房主开局…','ok');
   });
 };
@@ -504,7 +521,7 @@ async function copyRoom(btn){
 document.getElementById('btnCopy').onclick=e=>copyRoom(e.currentTarget);
 document.getElementById('btnCopy2').onclick=e=>copyRoom(e.currentTarget);
 document.getElementById('btnRestart').onclick=()=>{
-  if(me==='A'&&mq){ST={phase:'waiting',qA:null,qB:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:0,cd:0};startCountdown();}
+  if(me==='A'&&clients.length){ST={phase:'waiting',qA:null,qB:null,ans:{A:null,B:null},A:newPlayer(),B:newPlayer(),log:'',winner:null,round:0,cd:0};startCountdown();}
 };
 document.getElementById('btnLeave').onclick=()=>location.reload();
 render();
